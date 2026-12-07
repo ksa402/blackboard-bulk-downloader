@@ -8,7 +8,15 @@ body {
   margin: 24px auto;
   border: 1px solid var(--line);
   border-radius: 14px;
-  overflow: hidden;
+  /* clip, not hidden: the footer below can then stay on screen */
+  overflow: clip;
+}
+
+/* the footer with the support link stays at the bottom of the window while the list scrolls */
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
 }
 
 #list {
