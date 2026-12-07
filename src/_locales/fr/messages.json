@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Téléchargeur des fichiers de cours pour Blackboard"
+  },
+  "appDesc": {
+    "message": "Téléchargez tous les fichiers d’un cours en un clic, en zip ou un par un, avec conversion PDF en option. Gratuit et open source."
+  }
+}

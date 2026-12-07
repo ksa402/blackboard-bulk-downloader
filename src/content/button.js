@@ -100,10 +100,13 @@
   let wanted = true;
   let host = null;
 
-  const text = () => {
-    const code = (language || document.documentElement.lang || navigator.language || 'en').slice(0, 2);
-    return (WORDS[code] || WORDS.en).pageButton;
+  /** The language picked in the popup, else Blackboard's, else the browser's ("pt-BR" is "pt"). */
+  const code = () => {
+    const wanted = (language || document.documentElement.lang || navigator.language || 'en').toLowerCase();
+    const base = wanted.split(/[-_]/)[0];
+    return WORDS[wanted] ? wanted : WORDS[base] ? base : 'en';
   };
+  const text = () => WORDS[code()].pageButton;
 
   function build() {
     host = document.createElement('div');
@@ -141,7 +144,7 @@
     }
     if (!host) build();
     host.label.textContent = text();
-    host.dir = ['ar', 'ur'].includes(language || document.documentElement.lang.slice(0, 2)) ? 'rtl' : 'ltr';
+    host.dir = ['ar', 'ur', 'fa'].includes(code()) ? 'rtl' : 'ltr';
     if (!host.isConnected && document.body) document.body.appendChild(host);
   }
 
@@ -155,8 +158,7 @@
     'button[id^="content-item-overflow-menu-button-"], button[aria-haspopup="menu"][aria-label], button[aria-haspopup="true"][aria-label]';
 
   function quickText() {
-    const code = (language || document.documentElement.lang || navigator.language || 'en').slice(0, 2);
-    return (WORDS[code] || WORDS.en).quickDownload;
+    return WORDS[code()].quickDownload;
   }
 
   function addQuickButtons() {

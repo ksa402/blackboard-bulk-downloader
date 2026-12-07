@@ -24,7 +24,7 @@ Download every file of a Blackboard course in one click, and any single file in 
 - Clear progress, file by file, and a stop button
 - Outside links (videos, groups and so on) saved in a text file
 - Works with any university's Blackboard, Ultra or the original interface
-- Arabic, English, Bengali, Hindi and Urdu, light or dark with your system
+- 18 languages: Arabic, English, Spanish, Portuguese, French, German, Italian, Turkish, Indonesian, Filipino, Russian, Chinese, Japanese, Korean, Hindi, Bengali, Urdu and Persian; light or dark with your system
 
 ![See every file before you download](store/screenshot2_1280x800.png)
 

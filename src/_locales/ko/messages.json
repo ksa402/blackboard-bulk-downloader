@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Blackboard 강의 파일 다운로더"
+  },
+  "appDesc": {
+    "message": "강의의 모든 파일을 클릭 한 번으로 zip 또는 하나씩 다운로드하고, 원하면 PDF로 변환합니다. 무료 오픈 소스."
+  }
+}

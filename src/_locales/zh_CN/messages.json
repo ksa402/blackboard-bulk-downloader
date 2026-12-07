@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "Blackboard 课程文件下载器"
+  },
+  "appDesc": {
+    "message": "一键下载课程的全部文件，可打包为 zip 或逐个下载，并可选择转换为 PDF。免费且开源。"
+  }
+}
