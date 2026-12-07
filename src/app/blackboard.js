@@ -144,7 +144,24 @@
 
     for (const item of await list(origin, `${base}/contents?limit=100`)) await visit(item, []);
 
-    return { name: clean(info.name) || course, files: [...files.values()], links: [...links.values()] };
+    return { name: courseName(info.name) || course, files: [...files.values()], links: [...links.values()] };
+  }
+
+  /**
+   * Only the course's own name, as a student would say it: "CS480-481-20345 Operating Systems_Theoretical_1"
+   * becomes "Operating Systems". Codes, terms and section numbers are dropped.
+   */
+  function courseName(raw) {
+    const full = clean(String(raw || '').replace(/_/g, ' '));
+    let name = full
+      // a leading code such as "CS480", "NET363-481-12345" or "ISLM 301 -"
+      .replace(/^(?:[A-Z]{2,6}\s?\d{3}[A-Z]?(?:[-\s]\d{1,6})*\s*[-:|]?\s*)+/i, '')
+      // a trailing part such as "Theoretical 1", "Lab 2", "section 3", "481" or "(12345)"
+      .replace(/(?:\s*[-:|(]?\s*(?:theoretical|theory|practical|lab|lecture|section|sec|sem|term|نظري|عملي|شعبة)?\s*\d*\)?)+$/i, '')
+      .trim();
+    // "Course Content|محتويات المقرر": the first part is enough
+    name = name.split(/\s*\|\s*/)[0].trim();
+    return name.length >= 3 ? name : full;
   }
 
   /** The name the server gives a download. */
