@@ -4,43 +4,52 @@
 
 # Course Files Downloader for Blackboard
 
-Download every file of a Blackboard course in one click.
+Download every file of a Blackboard course in one click, and any single file in one press.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
 
 </div>
 
-> **بالعربية:** نزّل كل ملفات المقرر من بلاك بورد بضغطة زر، حتى المخبّأة داخل المستندات: ملف مضغوط واحد أو كل ملف لحاله، مع تحويل اختياري إلى PDF. مجانية ومفتوحة المصدر.
+> **بالعربية:** نزّل كل ملفات المقرر من بلاك بورد بضغطة زر، حتى المخبّأة داخل المستندات: ملف مضغوط واحد باسم المادة أو كل ملف لحاله، مع تحويل Word وPowerPoint إلى PDF بدون تثبيت أي برنامج. وأيقونة تنزيل بجانب كل ملف بدل زر النقاط الثلاث. تعمل مع بلاك بورد أي جامعة، مجانية ومفتوحة المصدر.
 
-![Screenshot](store/screenshot1_1280x800.png)
+![A whole course in one click](store/screenshot1_1280x800.png)
 
 ## Features
 
-- Finds files in folders, learning modules and inside documents
-- One zip with the course's folders, or each file on its own
-- Lets you choose the files before downloading
-- Optional conversion to PDF
-- Outside links are saved in a text file
+- **The whole course at once:** files in folders, learning modules and inside documents
+- **One zip named after the course**, with its folders, or each file on its own
+- **See every file first** and pick the ones you need
+- **PDF with nothing to install:** Word and PowerPoint are converted by your university's own Blackboard Ally; pictures and text files in the browser
+- **One-press download icon** on every file in Blackboard, in place of the "..." menu (can be turned off)
+- Clear progress, file by file, and a stop button
+- Outside links (videos, groups and so on) saved in a text file
+- Works with any university's Blackboard, Ultra or the original interface
 - Arabic, English, Bengali, Hindi and Urdu, light or dark with your system
+
+![See every file before you download](store/screenshot2_1280x800.png)
 
 ## Use
 
-Open a course, press **Download course files** at the bottom of the page, then press the download button.
+1. Open a course in Blackboard.
+2. Press **Download course files** at the bottom of the page, or the extension's icon and then **Show course files**.
+3. Choose the files, a zip or separate files, and whether to convert to PDF, then press **Download**.
+
+Keep the Blackboard page open until the download ends: PDF conversion is asked for from that page.
+
+![Any file in one press](store/screenshot3_1280x800.png)
 
 ## Convert to PDF
 
-Nothing to install. Word and PowerPoint files are converted by **Blackboard Ally**, the service behind the *Download alternative formats* button (its *Tagged PDF* version), so it works where your institution has Ally. Pictures and text files are converted in the browser. Other formats (video, zip and so on) are kept as they are.
+Nothing to install. Word and PowerPoint files are converted by **Blackboard Ally**, the service behind the *Download alternative formats* button (its *Tagged PDF* version), so it works where your university has Ally. Turning the option on accepts Ally's terms of use, as that button does. The first conversion of a file can take about 15 seconds. Pictures and text files are converted in the browser. Other formats (video, zip and so on) are kept as they are, and the extension says how many.
 
-Keep the course page open while downloading: Ally is asked from that page, with your own Blackboard session, the same way its button does.
+![Word and PowerPoint arrive as PDF](store/screenshot4_1280x800.png)
 
 ## Install
 
 Download the zip from the [latest release](https://github.com/ksa402/blackboard-course-downloader/releases/latest), extract it, and add the folder with **Load unpacked** in `chrome://extensions` (Developer mode).
 
-![File list](store/screenshot2_1280x800.png)
+## Privacy
 
-## Limits
+Nothing is collected or sent anywhere; there is no server. The extension reads only what your own account can already open, with your own Blackboard session, and never opens tests or submits anything. On sites that are not Blackboard it stops at once. Only your choices are stored, in the browser. [Privacy policy](PRIVACY.md).
 
-Works on any Blackboard Learn site, Ultra or the original interface, including universities that run it on their own address (such as `lms.example.edu`). Nothing to set up. It only reads what your own account can already open, and never opens tests or submits anything. Use the files according to your institution's rules.
-
-[Privacy policy](PRIVACY.md). Not affiliated with Blackboard or Anthology.
+Use the files according to your university's rules. Not affiliated with Blackboard or Anthology.

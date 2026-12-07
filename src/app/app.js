@@ -141,6 +141,8 @@
 
   async function save(blob, filename) {
     const url = URL.createObjectURL(blob);
+    // noted for the background, which insists on this name (see background.js)
+    await chrome.storage.session.set({ [`name:${url}`]: filename });
     try {
       await chrome.downloads.download({ url, filename, conflictAction: 'uniquify' });
     } catch {

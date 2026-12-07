@@ -29,3 +29,16 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     /* not a Blackboard file */
   }
 });
+
+// Download managers and other extensions can rename a download; a file of the extension's own (a blob)
+// would then get a random name such as "a589ca13-....zip". The name the extension chose is insisted on.
+chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+  if (item.byExtensionId !== chrome.runtime.id || !item.url.startsWith('blob:')) return false;
+  const key = `name:${item.url}`;
+  chrome.storage.session.get(key).then((saved) => {
+    chrome.storage.session.remove(key);
+    if (saved[key]) suggest({ filename: saved[key], conflictAction: 'uniquify' });
+    else suggest();
+  });
+  return true; // the name comes later
+});
