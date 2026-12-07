@@ -91,6 +91,12 @@
     $('list').replaceChildren(...rows);
   }
 
+  /** The installer is offered as soon as Office files would need it, and goes away once it answers. */
+  async function checkConverter() {
+    const needed = BCD.options.pdf && data.files.some((file) => BCD.pdf.needsConverter(file.name));
+    $('converter').hidden = !needed || phase === 'working' || (await BCD.pdf.installed());
+  }
+
   async function scan() {
     phase = 'scanning';
     found = 0;
@@ -107,6 +113,7 @@
       data.files.sort((a, b) => a.folder.join('/').localeCompare(b.folder.join('/')));
       drawList();
       phase = 'ready';
+      checkConverter();
     } catch (error) {
       problem = error.status === 401 ? 'signIn' : 'scanFailed';
       phase = 'error';
@@ -182,7 +189,6 @@
     }
 
     summary.stopped = abort.signal.aborted;
-    const converterMissing = BCD.pdf.converterMissing;
     BCD.pdf.close();
 
     // what was gathered before a stop is still worth having
@@ -202,11 +208,15 @@
       }
     }
     phase = 'finished';
-    $('converter').hidden = !converterMissing;
     render();
+    checkConverter();
   }
 
-  $('extension-id').textContent = chrome.runtime.id;
+  $('get-converter').addEventListener('click', async () => {
+    await save(await BCD.pdf.installer(), 'course-pdf-converter.zip');
+  });
+  // coming back after installing it
+  window.addEventListener('focus', checkConverter);
   $('all').addEventListener('change', () => {
     data.files.forEach((file) => (file.selected = file.box.checked = $('all').checked));
     render();
@@ -222,6 +232,9 @@
   });
 
   UI.start(WORDS, render);
-  await BCD.bindOptions(render);
+  await BCD.bindOptions(() => {
+    render();
+    checkConverter();
+  });
   scan();
 })();

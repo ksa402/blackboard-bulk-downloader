@@ -31,8 +31,8 @@ Open a course, press **Download course files** at the bottom of the page, then p
 
 Pictures and text files are converted in the browser. Word, PowerPoint and Excel files need Microsoft Office on Windows and a small converter:
 
-1. Download [course-pdf-converter.zip](https://github.com/ksa402/blackboard-course-downloader/releases/latest/download/course-pdf-converter.zip) and extract it.
-2. Run `install.bat` and paste the extension ID shown on the download page.
+1. Turn on **Convert to PDF** and press **Get the converter** on the download page.
+2. Extract the downloaded zip and run `install.bat` once.
 
 `uninstall.bat` removes it. Other formats (video, zip and so on) are kept as they are.
 

@@ -46,14 +46,13 @@
       <section>
         <div class="progress" id="progress" hidden><i></i></div>
         <p class="notice" id="notice" role="status" hidden></p>
-        <p class="notice" id="converter" data-kind="error" hidden>
-          <span data-t="converterMissing"></span>
-          <a
-            href="https://github.com/ksa402/blackboard-course-downloader/releases/latest/download/course-pdf-converter.zip"
-            data-t="converterGet"
-          ></a>
-          <span data-t="converterId"></span> <code id="extension-id" dir="ltr"></code>
-        </p>
+        <div id="converter" hidden>
+          <p class="notice" data-kind="error" data-t="converterMissing"></p>
+          <div class="actions">
+            <button type="button" class="btn block" id="get-converter" data-t="converterGet"></button>
+          </div>
+          <p class="hint" style="margin-top: 6px" data-t="converterSteps"></p>
+        </div>
         <div class="actions">
           <button type="button" class="btn primary block" id="download" hidden></button>
           <button type="button" class="btn danger block" id="stop" data-t="stop" hidden></button>

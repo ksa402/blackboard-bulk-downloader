@@ -13,12 +13,3 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
         if file.is_file():
             archive.write(file, file.relative_to(SOURCE).as_posix())
 print(f'Created {target.relative_to(ROOT)}')
-
-# the converter keeps one name, so the README can link to the latest one
-converter = ROOT / 'dist' / 'course-pdf-converter.zip'
-with zipfile.ZipFile(converter, 'w', zipfile.ZIP_DEFLATED) as archive:
-    for file in sorted((ROOT / 'converter').iterdir()):
-        # cmd and Windows PowerShell need Windows line endings, whatever system builds the zip
-        data = file.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
-        archive.writestr(file.name, data)
-print(f'Created {converter.relative_to(ROOT)}')

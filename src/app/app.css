@@ -67,11 +67,3 @@ body {
 .all {
   font-weight: 600;
 }
-
-#converter a {
-  color: var(--accent-text);
-}
-
-#converter code {
-  user-select: all;
-}

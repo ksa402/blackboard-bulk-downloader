@@ -190,7 +190,46 @@
     });
   }
 
+  /* ---------- the converter's installer, carried inside the extension ---------- */
+
+  /** A zip whose install.bat already knows this copy of the extension: extract and run it once. */
+  async function installer() {
+    const zip = new JSZip();
+    // Windows PowerShell needs the byte order mark kept, and cmd needs Windows line endings
+    const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
+    const crlf = (text) => text.replace(/\r?\n/g, '\r\n');
+    for (const name of ['host.ps1', 'host.bat', 'install.ps1', 'uninstall.bat']) {
+      const response = await fetch(chrome.runtime.getURL(`converter/${name}`));
+      zip.file(name, crlf(decoder.decode(await response.arrayBuffer())));
+    }
+    zip.file(
+      'install.bat',
+      crlf(`@echo off
+chcp 65001 >nul
+title Course PDF converter
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -ExtensionId ${chrome.runtime.id}
+echo.
+pause
+`),
+    );
+    return zip.generateAsync({ type: 'blob' });
+  }
+
+  /** Does the converter answer? */
+  function installed() {
+    if (!chrome.runtime.sendNativeMessage) return Promise.resolve(false);
+    return new Promise((done) => {
+      chrome.runtime.sendNativeMessage(HOST, { type: 'ping' }, (reply) => {
+        void chrome.runtime.lastError;
+        done(reply?.type === 'pong');
+      });
+    });
+  }
+
   BCD.pdf = {
+    installer,
+    installed,
+    needsConverter: (name) => OFFICE.includes(String(name).split('.').pop().toLowerCase()),
     /** The PDF, or null when this file has to stay as it is. */
     async convert(blob, name) {
       const ext = name.split('.').pop().toLowerCase();
@@ -202,9 +241,6 @@
         /* the original is kept */
       }
       return null;
-    },
-    get converterMissing() {
-      return missing;
     },
     /** The download is over: the converter closes Office and ends. */
     close() {
