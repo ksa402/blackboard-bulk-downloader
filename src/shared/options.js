@@ -2,18 +2,20 @@
  * The download choices, shown both in the popup and on the file list, kept in step.
  */
 
-const BCD = { options: { mode: 'zip', pdf: false, pageButton: true } };
+const BCD = { options: { mode: 'zip', pdf: false, pageButton: true, quickDownload: true } };
 
 /** Connects #mode radios, the #pdf switch and (in the popup) the #page-button switch to storage. */
 BCD.bindOptions = async function (onChange) {
   const radios = [...document.querySelectorAll('input[name="mode"]')];
   const pdf = document.getElementById('pdf');
   const pageButton = document.getElementById('page-button');
+  const quick = document.getElementById('quick-download');
 
   const show = () => {
     radios.forEach((radio) => (radio.checked = radio.value === BCD.options.mode));
     pdf.checked = BCD.options.pdf;
     if (pageButton) pageButton.checked = BCD.options.pageButton;
+    if (quick) quick.checked = BCD.options.quickDownload;
     onChange?.();
   };
 
@@ -23,6 +25,7 @@ BCD.bindOptions = async function (onChange) {
   pageButton?.addEventListener('change', () =>
     chrome.storage.local.set({ pageButton: pageButton.checked }),
   );
+  quick?.addEventListener('change', () => chrome.storage.local.set({ quickDownload: quick.checked }));
   pdf.addEventListener('change', () => chrome.storage.local.set({ pdf: pdf.checked }));
 
   chrome.storage.onChanged.addListener((changes) => {

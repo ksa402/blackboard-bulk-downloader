@@ -15,33 +15,17 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   });
 });
 
-// Sites outside blackboard.com get the course page script once the user allows them in the popup.
-const scriptId = (origin) => `site-${new URL(origin).hostname}`;
-
-async function follow(origins = []) {
-  for (const pattern of origins) {
-    const origin = pattern.replace(/\/\*$/, '');
-    if (!/^https:\/\/[^/*]+$/.test(origin) || /\.blackboard\.com$/.test(origin)) continue;
-    const id = scriptId(origin);
-    const [known] = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
-    if (known) continue;
-    await chrome.scripting
-      .registerContentScripts([
-        { id, matches: [`${origin}/*`], js: ['shared/words.js', 'content/button.js'], runAt: 'document_idle' },
-      ])
-      .catch(() => {});
+// the download icon on a file: the original file, as Blackboard's "Download Original File" gives it
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type !== 'QUICK_DOWNLOAD' || !sender.tab?.url) return;
+  try {
+    const page = new URL(sender.tab.url);
+    const file = new URL(message.url, page.origin);
+    if (file.origin !== page.origin || !file.pathname.startsWith('/bbcswebdav/')) return;
+    file.search = '';
+    file.searchParams.set('xythos-download', 'true');
+    chrome.downloads.download({ url: file.href, conflictAction: 'uniquify' });
+  } catch {
+    /* not a Blackboard file */
   }
-}
-
-chrome.permissions.onAdded.addListener(({ origins }) => follow(origins));
-chrome.permissions.onRemoved.addListener(({ origins = [] }) => {
-  const ids = origins.map((pattern) => {
-    try {
-      return scriptId(pattern.replace(/\/\*$/, ''));
-    } catch {
-      return '';
-    }
-  });
-  chrome.scripting.unregisterContentScripts({ ids: ids.filter(Boolean) }).catch(() => {});
 });
-chrome.runtime.onInstalled.addListener(async () => follow((await chrome.permissions.getAll()).origins));

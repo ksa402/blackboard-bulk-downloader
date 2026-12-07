@@ -24,12 +24,10 @@
     "storage",
     "activeTab",
     "downloads",
-    "tabs",
-    "scripting"
+    "tabs"
   ],
   "host_permissions": [
-    "https://*.blackboard.com/*",
-    "https://*.blackboardcdn.com/*"
+    "https://*/*"
   ],
   "background": {
     "service_worker": "background/background.js"
@@ -37,7 +35,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://*.blackboard.com/*"
+        "https://*/*"
       ],
       "js": [
         "shared/words.js",
@@ -45,8 +43,5 @@
       ],
       "run_at": "document_idle"
     }
-  ],
-  "optional_host_permissions": [
-    "https://*/*"
   ]
 }

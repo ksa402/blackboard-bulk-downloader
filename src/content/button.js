@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  if (window !== window.top) return;
+  if (window !== window.top || !isBlackboard()) return;
 
   /*
    * Blackboard Ally, the service behind the "Download alternative formats" button, turns Word and
@@ -145,15 +145,94 @@
     if (!host.isConnected && document.body) document.body.appendChild(host);
   }
 
-  chrome.storage.local.get({ uiLang: '', pageButton: true }).then((saved) => {
+  /*
+   * Quick download: every file Blackboard lists gets a download icon in place of its "..." menu, which
+   * saves the original file in one press. Blackboard marks each file with a hidden link to it.
+   */
+  let quick = true;
+  const QUICK = 'bcd-quick';
+  const MENU =
+    'button[id^="content-item-overflow-menu-button-"], button[aria-haspopup="menu"][aria-label], button[aria-haspopup="true"][aria-label]';
+
+  function quickText() {
+    const code = (language || document.documentElement.lang || navigator.language || 'en').slice(0, 2);
+    return (WORDS[code] || WORDS.en).quickDownload;
+  }
+
+  function addQuickButtons() {
+    if (!quick) return;
+    for (const link of document.querySelectorAll('a[data-ally-file-preview-url]')) {
+      const url = link.getAttribute('data-ally-file-preview-url');
+      if (!url || !/\/bbcswebdav\//.test(url)) continue;
+      // the smallest block around this file that has its own "..." menu
+      let block = link.parentElement;
+      let menu = null;
+      for (let i = 0; block && i < 8 && !menu; i++, block = block.parentElement) {
+        menu = [...block.querySelectorAll(MENU)].find((button) => !button.closest(`.${QUICK}-box`));
+      }
+      if (!menu || menu.dataset.bcdQuick) continue;
+      menu.dataset.bcdQuick = '1';
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = QUICK;
+      button.title = button.ariaLabel = quickText();
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>';
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        chrome.runtime.sendMessage({ type: 'QUICK_DOWNLOAD', url });
+        button.dataset.done = '1';
+      });
+      menu.after(button);
+    }
+  }
+
+  function showQuick() {
+    document.documentElement.toggleAttribute('data-bcd-quick', quick);
+    if (!document.getElementById(`${QUICK}-style`)) {
+      const style = document.createElement('style');
+      style.id = `${QUICK}-style`;
+      style.textContent = `
+        html[data-bcd-quick] [data-bcd-quick] { display: none !important; }
+        html:not([data-bcd-quick]) .${QUICK} { display: none !important; }
+        .${QUICK} {
+          display: inline-grid; place-items: center; flex: none;
+          width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+          background: transparent; color: inherit; cursor: pointer;
+        }
+        .${QUICK}:hover { background: rgba(127, 127, 127, 0.18); }
+        .${QUICK}:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+        .${QUICK}[data-done] { color: #2e9e5b; }
+        .${QUICK} svg { width: 22px; height: 22px; fill: none; stroke: currentColor;
+          stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }`;
+      (document.head || document.documentElement).appendChild(style);
+    }
+  }
+
+  chrome.storage.local.get({ uiLang: '', pageButton: true, quickDownload: true }).then((saved) => {
     language = saved.uiLang;
     wanted = saved.pageButton;
+    quick = saved.quickDownload;
+    showQuick();
     update();
+    addQuickButtons();
     setInterval(update, 1000);
+    // Blackboard draws its lists as you open folders
+    new MutationObserver(() => {
+      clearTimeout(addQuickButtons.timer);
+      addQuickButtons.timer = setTimeout(addQuickButtons, 300);
+    }).observe(document.documentElement, { childList: true, subtree: true });
   });
   chrome.storage.onChanged.addListener((changes) => {
     if (changes.uiLang) language = changes.uiLang.newValue || '';
     if (changes.pageButton) wanted = changes.pageButton.newValue !== false;
+    if (changes.quickDownload) {
+      quick = changes.quickDownload.newValue !== false;
+      showQuick();
+      addQuickButtons();
+    }
     update();
   });
 })();

@@ -112,7 +112,7 @@
     render();
     try {
       // only Blackboard's own addresses are ever read with the person's session
-      if (!/^https:\/\/[\w.-]+(:\d+)?$/.test(origin) || !/^_\d+_\d+$/.test(course) || !(await hasAccess(origin))) {
+      if (!/^https:\/\/[\w.-]+(:\d+)?$/.test(origin) || !/^_\d+_\d+$/.test(course)) {
         throw new Error('address');
       }
       data = await BCD.scan(origin, course, (count) => {

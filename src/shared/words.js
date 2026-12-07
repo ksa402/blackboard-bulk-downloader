@@ -6,8 +6,6 @@ const WORDS = {
   ar: {
     title: 'تنزيل ملفات المقرر',
     ready: 'صفحة مقرر جاهزة',
-    needAccess: "هذا موقع بلاك بورد خاص بالجامعة: اسمح للإضافة بالعمل عليه مرة واحدة",
-    allowSite: "السماح على هذا الموقع",
     away: 'افتح صفحة مقرر في بلاك بورد',
     pageButton: 'تنزيل ملفات المقرر',
     start: 'اعرض ملفات المقرر',
@@ -18,6 +16,9 @@ const WORDS = {
     singleHint: 'في مجلد باسم المقرر داخل التنزيلات',
     pdf: 'التحويل إلى PDF',
     pdfHint: "Word وPowerPoint عبر خدمة Ally في بلاك بورد (بتشغيله توافق على شروطها)، والصور والنصوص داخل المتصفح",
+    quickDownload: "تنزيل الملف",
+    quickSwitch: "زر تنزيل بجانب كل ملف",
+    quickHint: "أيقونة تنزّل الملف الأصلي بضغطة بدل زر النقاط الثلاث",
     pageSwitch: 'زر داخل صفحة المقرر',
     scanning: 'جارٍ فحص المقرر…',
     found: (n) => `${n} ملف في المقرر`,
@@ -48,8 +49,6 @@ const WORDS = {
   en: {
     title: 'Course Files Downloader',
     ready: 'Course page ready',
-    needAccess: "This is your university's own Blackboard site: allow the extension on it once",
-    allowSite: "Allow on this site",
     away: 'Open a course page in Blackboard',
     pageButton: 'Download course files',
     start: 'Show course files',
@@ -60,6 +59,9 @@ const WORDS = {
     singleHint: 'In a folder named after the course',
     pdf: 'Convert to PDF',
     pdfHint: "Word and PowerPoint through Blackboard's Ally service (turning it on accepts Ally's terms), pictures and text in the browser",
+    quickDownload: "Download file",
+    quickSwitch: "Download icon on every file",
+    quickHint: "Saves the original file in one press, in place of the \"...\" menu",
     pageSwitch: 'Button on the course page',
     scanning: 'Looking through the course…',
     found: (n) => `${n} files in this course`,
@@ -90,8 +92,6 @@ const WORDS = {
   bn: {
     title: 'কোর্স ফাইল ডাউনলোডার',
     ready: 'কোর্স পেজ প্রস্তুত',
-    needAccess: "এটি বিশ্ববিদ্যালয়ের নিজস্ব Blackboard সাইট: একবার এক্সটেনশনটিকে অনুমতি দিন",
-    allowSite: "এই সাইটে অনুমতি দিন",
     away: 'Blackboard-এ একটি কোর্স পেজ খুলুন',
     pageButton: 'কোর্সের ফাইল ডাউনলোড',
     start: 'কোর্সের ফাইল দেখান',
@@ -102,6 +102,9 @@ const WORDS = {
     singleHint: 'কোর্সের নামের ফোল্ডারে',
     pdf: 'PDF-এ রূপান্তর',
     pdfHint: "Word ও PowerPoint Blackboard-এর Ally দিয়ে (চালু করলে Ally-এর শর্ত মেনে নেন), ছবি ও টেক্সট ব্রাউজারে",
+    quickDownload: "ফাইল ডাউনলোড",
+    quickSwitch: "প্রতিটি ফাইলে ডাউনলোড আইকন",
+    quickHint: "\"...\" মেনুর জায়গায় এক চাপে মূল ফাইল সংরক্ষণ",
     pageSwitch: 'কোর্স পেজে বোতাম',
     scanning: 'কোর্স খোঁজা হচ্ছে…',
     found: (n) => `কোর্সে ${n}টি ফাইল`,
@@ -132,8 +135,6 @@ const WORDS = {
   hi: {
     title: 'कोर्स फ़ाइल डाउनलोडर',
     ready: 'कोर्स पेज तैयार',
-    needAccess: "यह विश्वविद्यालय की अपनी Blackboard साइट है: एक्सटेंशन को एक बार अनुमति दें",
-    allowSite: "इस साइट पर अनुमति दें",
     away: 'Blackboard में कोई कोर्स पेज खोलें',
     pageButton: 'कोर्स की फ़ाइलें डाउनलोड करें',
     start: 'कोर्स की फ़ाइलें दिखाएँ',
@@ -144,6 +145,9 @@ const WORDS = {
     singleHint: 'कोर्स के नाम वाले फ़ोल्डर में',
     pdf: 'PDF में बदलें',
     pdfHint: "Word और PowerPoint Blackboard की Ally सेवा से (चालू करने पर Ally की शर्तें स्वीकार), फ़ोटो और टेक्स्ट ब्राउज़र में",
+    quickDownload: "फ़ाइल डाउनलोड करें",
+    quickSwitch: "हर फ़ाइल पर डाउनलोड आइकन",
+    quickHint: "\"...\" मेनू की जगह एक क्लिक में मूल फ़ाइल सहेजता है",
     pageSwitch: 'कोर्स पेज पर बटन',
     scanning: 'कोर्स देखा जा रहा है…',
     found: (n) => `कोर्स में ${n} फ़ाइलें`,
@@ -174,8 +178,6 @@ const WORDS = {
   ur: {
     title: 'کورس فائل ڈاؤن لوڈر',
     ready: 'کورس کا صفحہ تیار ہے',
-    needAccess: "یہ یونیورسٹی کی اپنی بلیک بورڈ سائٹ ہے: ایکسٹینشن کو ایک بار اجازت دیں",
-    allowSite: "اس سائٹ پر اجازت دیں",
     away: 'بلیک بورڈ میں کوئی کورس کھولیں',
     pageButton: 'کورس کی فائلیں ڈاؤن لوڈ کریں',
     start: 'کورس کی فائلیں دکھائیں',
@@ -186,6 +188,9 @@ const WORDS = {
     singleHint: 'کورس کے نام والے فولڈر میں',
     pdf: 'PDF میں تبدیل کریں',
     pdfHint: "Word اور PowerPoint بلیک بورڈ کی Ally سروس سے (آن کرنے پر Ally کی شرائط قبول)، تصاویر اور متن براؤزر میں",
+    quickDownload: "فائل ڈاؤن لوڈ کریں",
+    quickSwitch: "ہر فائل پر ڈاؤن لوڈ آئیکن",
+    quickHint: "\"...\" مینو کی جگہ ایک کلک میں اصل فائل محفوظ کرتا ہے",
     pageSwitch: 'کورس کے صفحے پر بٹن',
     scanning: 'کورس دیکھا جا رہا ہے…',
     found: (n) => `کورس میں ${n} فائلیں`,
@@ -234,8 +239,7 @@ function courseOf(url) {
   }
 }
 
-/** Sites on blackboard.com work at once; any other Blackboard site is allowed once, by the user. */
-const hasAccess = (origin) =>
-  /^https:\/\/[\w-]+(\.[\w-]+)*\.blackboard\.com$/.test(origin)
-    ? Promise.resolve(true)
-    : chrome.permissions.contains({ origins: [`${origin}/*`] });
+/** True on a Blackboard Learn page, whatever site the university runs it on. */
+const isBlackboard = () =>
+  /^\/(ultra|webapps)\//.test(location.pathname) ||
+  Boolean(document.querySelector('meta[name="bb-version"], script[src*="/ultra/"], #bb-learn, .bb-learn'));
