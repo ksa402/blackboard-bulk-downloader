@@ -30,10 +30,37 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   }
 });
 
+// the download button on a Collaborate recording: the lecture's own MP4 file, named after the recording
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type !== 'DOWNLOAD_RECORDING' || !sender.tab?.url) return;
+  try {
+    const page = new URL(sender.tab.url);
+    const video = new URL(message.url);
+    const collab = (host) => /(^|\.)bbcollab\.com$/.test(host);
+    if (!collab(page.hostname) || video.protocol !== 'https:' || !collab(video.hostname)) return;
+    if (!/\.mp4$/i.test(video.pathname)) return;
+    const name =
+      String(message.name || 'Recording')
+        .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/^\.+|\.+$/g, '')
+        .slice(0, 120) || 'Recording';
+    const filename = `${name}.mp4`;
+    chrome.storage.session
+      .set({ [`name:${video.href}`]: filename })
+      .then(() => chrome.downloads.download({ url: video.href, filename, conflictAction: 'uniquify' }))
+      .catch(() => chrome.downloads.download({ url: video.href, conflictAction: 'uniquify' }));
+  } catch {
+    /* not a recording */
+  }
+});
+
 // Download managers and other extensions can rename a download; a file of the extension's own (a blob)
 // would then get a random name such as "a589ca13-....zip". The name the extension chose is insisted on.
 chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
-  if (item.byExtensionId !== chrome.runtime.id || !item.url.startsWith('blob:')) return false;
+  const ours = item.url.startsWith('blob:') || /^https:\/\/[\w.-]*bbcollab\.com\//.test(item.url);
+  if (item.byExtensionId !== chrome.runtime.id || !ours) return false;
   const key = `name:${item.url}`;
   chrome.storage.session.get(key).then((saved) => {
     chrome.storage.session.remove(key);

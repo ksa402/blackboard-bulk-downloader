@@ -10,7 +10,7 @@ Download every file of a Blackboard course in one click, and any single file in 
 
 </div>
 
-> **بالعربية:** نزّل كل ملفات المقرر من بلاك بورد بضغطة زر، حتى المخبّأة داخل المستندات: ملف مضغوط واحد باسم المادة أو كل ملف لحاله، مع تحويل Word وPowerPoint إلى PDF بدون تثبيت أي برنامج. وأيقونة تنزيل بجانب كل ملف بدل زر النقاط الثلاث. تعمل مع بلاك بورد أي جامعة، مجانية ومفتوحة المصدر.
+> **بالعربية:** نزّل كل ملفات المقرر من بلاك بورد بضغطة زر، حتى المخبّأة داخل المستندات: ملف مضغوط واحد باسم المادة أو كل ملف لحاله، مع تحويل Word وPowerPoint إلى PDF بدون تثبيت أي برنامج. وأيقونة تنزيل بجانب كل ملف بدل زر النقاط الثلاث، وزر لتنزيل تسجيلات المحاضرات في Collaborate. تعمل مع بلاك بورد أي جامعة، مجانية ومفتوحة المصدر.
 
 ![A whole course in one click](store/screenshot1_1280x800.png)
 
@@ -20,6 +20,7 @@ Download every file of a Blackboard course in one click, and any single file in 
 - **One zip named after the course**, with its folders, or each file on its own
 - **See every file first** and pick the ones you need
 - **PDF with nothing to install:** Word and PowerPoint are converted by your university's own Blackboard Ally; pictures and text files in the browser
+- **Lecture recordings:** a *Download recording* button on Blackboard Collaborate recordings saves the lecture as an MP4, to watch in any player at any speed (can be turned off)
 - **One-press download icon** on every file in Blackboard, in place of the "..." menu (can be turned off)
 - Clear progress, file by file, and a stop button
 - Outside links (videos, groups and so on) saved in a text file
