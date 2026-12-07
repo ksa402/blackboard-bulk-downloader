@@ -9,7 +9,6 @@
 
   const PICTURE = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
   const TEXT = ['txt', 'csv', 'md', 'log', 'c', 'cpp', 'h', 'java', 'py', 'js', 'sql', 'json', 'xml'];
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   /* ---------- a small PDF made of one JPEG per page ---------- */
 
@@ -123,50 +122,38 @@
 
   /* ---------- everything else, through Blackboard Ally ---------- */
 
-  let problem = ''; // '' | 'allyMissing' | 'allyExpired'
+  let problem = ''; // '' | 'allyMissing'
 
-  /** Ally's PDF version of one course file, or null. */
-  async function fromAlly(course, fileId, signal) {
-    const { ally } = await chrome.storage.session.get('ally');
-    if (!ally?.token || !fileId) {
+  /** A Blackboard tab of this site: Ally is asked from there, as its own button does. */
+  async function courseTab(origin, course) {
+    const tabs = await chrome.tabs.query({ url: `${origin}/*` });
+    return tabs.find((tab) => tab.url.includes(course)) || tabs[0] || null;
+  }
+
+  /** Ally's PDF version of one course file, asked for from the course page; or null. */
+  async function fromAlly(origin, course, file, allyId, signal) {
+    const tab = await courseTab(origin, course);
+    if (!tab || !file.contentId) {
       problem ||= 'allyMissing';
       return null;
     }
-    const url =
-      `${ally.base}/api/v1/${ally.clientId}/formats/${encodeURIComponent(course)}/` +
-      `${encodeURIComponent(fileId)}/Pdf?acceptTOU=true&formatParam=&asAttachment=true`;
-    // Ally makes the PDF the first time somebody asks for it, which can take a while
-    for (let tries = 0; tries < 60; tries++) {
-      const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${ally.token}`, Accept: 'application/json' },
-        signal,
-      });
-      if (response.status === 401) {
-        problem = 'allyExpired';
-        return null;
-      }
-      if (response.ok) {
-        const answer = await response.json().catch(() => ({}));
-        if (answer.url) {
-          const pdf = await fetch(answer.url, { signal });
-          return pdf.ok ? pdf.blob() : null;
-        }
-      } else if (response.status !== 202) {
-        return null;
-      }
-      await wait(3000);
-    }
-    return null;
+    const answer = await chrome.tabs
+      .sendMessage(tab.id, { type: 'ALLY_PDF', course, contentId: file.contentId, fileId: allyId })
+      .catch(() => ({ error: 'allyMissing' }));
+    if (answer?.error === 'allyMissing') problem = 'allyMissing';
+    if (!answer?.url || !/^https:\/\/[\w.-]+\.amazonaws\.com\//.test(answer.url)) return null;
+    const pdf = await fetch(answer.url, { signal });
+    return pdf.ok ? pdf.blob() : null;
   }
 
   BCD.pdf = {
     /** The PDF, or null when this file has to stay as it is. */
-    async convert(blob, name, { course, allyId, signal }) {
+    async convert(blob, name, { origin, course, file, allyId, signal }) {
       const ext = name.split('.').pop().toLowerCase();
       try {
         if (PICTURE.includes(ext)) return await fromPicture(blob);
         if (TEXT.includes(ext)) return await fromText(blob);
-        return await fromAlly(course, allyId, signal);
+        return await fromAlly(origin, course, file, allyId, signal);
       } catch (error) {
         if (signal?.aborted) throw error;
       }

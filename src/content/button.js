@@ -7,12 +7,67 @@
 
   if (window !== window.top) return;
 
-  window.addEventListener('message', (event) => {
-    if (event.source !== window || event.data?.source !== 'BCD_ALLY') return;
-    const { base, clientId, token } = event.data;
-    chrome.runtime.sendMessage({ type: 'ALLY', base, clientId, token }).catch(() => {});
+  /*
+   * Blackboard Ally, the service behind the "Download alternative formats" button, turns Word and
+   * PowerPoint files into PDF. It is asked from this page, with the student's own Blackboard session,
+   * in the same three steps as that button.
+   */
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const json = async (url, options) => {
+    const response = await fetch(url, { credentials: 'include', ...options });
+    if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+    return response.json();
+  };
+  let allyConfig = null;
+
+  async function allyPdf(course, contentId, fileId) {
+    // 1. which Ally server this Blackboard uses
+    allyConfig ??= json(`${location.origin}/learn/api/v1/ally/config`).then((config) => {
+      if (!config.serviceAvailable) throw new Error('no ally');
+      return { base: new URL(config.javascriptUrl).origin, clientId: config.clientId };
+    });
+    const { base, clientId } = await allyConfig;
+    if (!/^https:\/\/[\w-]+\.ally\.ac$/.test(base) || !/^\d+$/.test(clientId)) throw new Error('no ally');
+
+    // 2. a short key that lets this student fetch the files of this one item
+    const { authToken } = await json(
+      `${location.origin}/learn/api/v1/courses/${course}/ally/content/${contentId}/token`,
+      { headers: { Accept: 'application/json' } },
+    );
+    let files = [];
+    try {
+      const part = authToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      files = JSON.parse(atob(part)).fileIds || [];
+    } catch {
+      /* the hint is used instead */
+    }
+    const file = files.includes(fileId) ? fileId : files.length === 1 ? files[0] : fileId;
+    if (!file) throw new Error('no file');
+
+    // 3. the PDF version; Ally makes it the first time anybody asks, which can take a while
+    const url = `${base}/api/v1/${clientId}/formats/${course}/${file}/Pdf?acceptTOU=true&formatParam=&asAttachment=true`;
+    for (let tries = 0; tries < 60; tries++) {
+      const response = await fetch(url, { headers: { Authorization: `Bearer ${authToken}`, Accept: 'application/json' } });
+      if (response.ok) {
+        const answer = await response.json().catch(() => ({}));
+        if (answer.url) return answer.url;
+      } else if (response.status !== 202) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      await wait(3000);
+    }
+    throw new Error('timeout');
+  }
+
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (message?.type !== 'ALLY_PDF' || sender.id !== chrome.runtime.id) return false;
+    const { course, contentId, fileId } = message;
+    if (!/^_\d+_\d+$/.test(course) || !/^_\d+_\d+$/.test(contentId)) return false;
+    allyPdf(course, contentId, /^_\d+_\d+$/.test(fileId) ? fileId : '')
+      .then((url) => reply({ url }))
+      .catch((error) => reply({ error: /no ally/.test(error.message) ? 'allyMissing' : 'failed' }));
+    return true; // the answer comes later
   });
-  window.postMessage({ source: 'BCD_ASK' }, location.origin);
 
   let language = '';
   let wanted = true;

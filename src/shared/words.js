@@ -37,8 +37,7 @@ const WORDS = {
     linksFile: 'الروابط',
     rowFailed: 'تعذّر',
     rowKept: 'بقي كما هو',
-    allyMissing: 'خدمة Ally غير متاحة: افتح صفحة المقرر في بلاك بورد ثم أعد المحاولة',
-    allyExpired: 'انتهت جلسة Ally: حدّث صفحة المقرر ثم أعد المحاولة',
+    allyMissing: 'لم يتحوّل بعضها: أبقِ صفحة المقرر مفتوحة في بلاك بورد ثم أعد المحاولة',
   },
   en: {
     title: 'Course Files Downloader',
@@ -74,8 +73,7 @@ const WORDS = {
     linksFile: 'links',
     rowFailed: 'Failed',
     rowKept: 'Kept as is',
-    allyMissing: 'Ally is not available: open the course in Blackboard, then try again',
-    allyExpired: 'The Ally session ended: reload the course page, then try again',
+    allyMissing: 'Some were not converted: keep the course page open in Blackboard, then try again',
   },
   bn: {
     title: 'কোর্স ফাইল ডাউনলোডার',
@@ -112,7 +110,6 @@ const WORDS = {
     rowFailed: 'ব্যর্থ',
     rowKept: 'অপরিবর্তিত',
     allyMissing: 'Ally পাওয়া যায়নি: Blackboard-এ কোর্সটি খুলে আবার চেষ্টা করুন',
-    allyExpired: 'Ally সেশন শেষ: কোর্স পেজ রিলোড করে আবার চেষ্টা করুন',
   },
   hi: {
     title: 'कोर्स फ़ाइल डाउनलोडर',
@@ -149,7 +146,6 @@ const WORDS = {
     rowFailed: 'विफल',
     rowKept: 'बदली नहीं',
     allyMissing: 'Ally उपलब्ध नहीं: Blackboard में कोर्स खोलकर फिर कोशिश करें',
-    allyExpired: 'Ally सत्र समाप्त: कोर्स पेज रीलोड करके फिर कोशिश करें',
   },
   ur: {
     title: 'کورس فائل ڈاؤن لوڈر',
@@ -186,7 +182,6 @@ const WORDS = {
     rowFailed: 'ناکام',
     rowKept: 'ویسی ہی',
     allyMissing: 'Ally دستیاب نہیں: بلیک بورڈ میں کورس کھول کر دوبارہ کوشش کریں',
-    allyExpired: 'Ally سیشن ختم: کورس کا صفحہ ری لوڈ کر کے دوبارہ کوشش کریں',
   },
 };
 

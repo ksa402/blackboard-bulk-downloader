@@ -14,11 +14,3 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     index: sender.tab.index + 1,
   });
 });
-
-// Ally's key, noted on a course page, lives in memory only and is gone when the browser closes
-chrome.runtime.onMessage.addListener((message, sender) => {
-  if (message?.type !== 'ALLY' || !/^https:\/\/[\w.-]+\.blackboard\.com\//.test(sender.url || '')) return;
-  const { base, clientId, token } = message;
-  if (!/^https:\/\/[\w-]+\.ally\.ac$/.test(base) || !/^\d+$/.test(clientId) || typeof token !== 'string') return;
-  chrome.storage.session.set({ ally: { base, clientId, token } });
-});

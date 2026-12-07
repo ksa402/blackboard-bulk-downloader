@@ -31,7 +31,7 @@ Open a course, press **Download course files** at the bottom of the page, then p
 
 Nothing to install. Word and PowerPoint files are converted by **Blackboard Ally**, the service behind the *Download alternative formats* button (its *Tagged PDF* version), so it works where your institution has Ally. Pictures and text files are converted in the browser. Other formats (video, zip and so on) are kept as they are.
 
-Keep the course page open while downloading: the extension uses the Ally session Blackboard gives that page.
+Keep the course page open while downloading: Ally is asked from that page, with your own Blackboard session, the same way its button does.
 
 ## Install
 

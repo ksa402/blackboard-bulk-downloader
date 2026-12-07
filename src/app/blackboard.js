@@ -88,9 +88,9 @@
     const links = new Map();
     const visited = new Set();
 
-    const add = (file, folder) => {
+    const add = (file, folder, contentId) => {
       const key = new URL(file.url).pathname;
-      if (!files.has(key)) files.set(key, { ...file, folder });
+      if (!files.has(key)) files.set(key, { contentId, ...file, folder });
       onProgress(files.size);
     };
 
@@ -104,14 +104,14 @@
 
       for (const html of richText(item)) {
         const inside = readText(html, origin);
-        inside.files.forEach((file) => add(file, folder));
+        inside.files.forEach((file) => add(file, folder, item.id));
         inside.links.forEach((link) => links.set(link.url, { ...link, folder }));
       }
 
       if (handler === 'resource/x-bb-externallink' && item.contentHandler.url) {
         const url = new URL(item.contentHandler.url, origin);
         if (url.hostname.endsWith('.blackboard.com') && FILE_LINK.test(url.pathname)) {
-          add({ url: url.href, name: title }, folder);
+          add({ url: url.href, name: title }, folder, item.id);
         } else {
           links.set(url.href, { url: url.href, title: item.title, folder });
         }
@@ -126,9 +126,9 @@
             {
               url: `${origin}${base}/contents/${item.id}/attachments/${one.id}/download`,
               name: clean(one.fileName),
-              allyId: one.id,
             },
             folder,
+            item.id,
           );
         }
       }

@@ -27,7 +27,7 @@ BCD.bindOptions = async function (onChange) {
     // Word and PowerPoint are converted by Blackboard Ally; saying no still converts pictures and text
     if (pdf.checked) {
       await chrome.permissions
-        .request({ origins: ['https://*.ally.ac/*', 'https://*.amazonaws.com/*'] })
+        .request({ origins: ['https://*.amazonaws.com/*'] })
         .catch(() => {});
     }
     chrome.storage.local.set({ pdf: pdf.checked });

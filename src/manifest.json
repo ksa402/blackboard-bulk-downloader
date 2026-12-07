@@ -23,7 +23,8 @@
   "permissions": [
     "storage",
     "activeTab",
-    "downloads"
+    "downloads",
+    "tabs"
   ],
   "host_permissions": [
     "https://*.blackboard.com/*",
@@ -38,24 +39,13 @@
         "https://*.blackboard.com/*"
       ],
       "js": [
-        "content/ally-key.js"
-      ],
-      "run_at": "document_start",
-      "world": "MAIN"
-    },
-    {
-      "matches": [
-        "https://*.blackboard.com/*"
-      ],
-      "js": [
         "shared/words.js",
         "content/button.js"
       ],
-      "run_at": "document_start"
+      "run_at": "document_idle"
     }
   ],
   "optional_host_permissions": [
-    "https://*.ally.ac/*",
     "https://*.amazonaws.com/*"
   ]
 }

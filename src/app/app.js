@@ -161,7 +161,7 @@
         if (pdf && !/\.pdf$/i.test(name)) {
           progress.step = 'converting';
           render();
-          const converted = await BCD.pdf.convert(blob, name, { course, allyId, signal: abort.signal });
+          const converted = await BCD.pdf.convert(blob, name, { origin, course, file, allyId, signal: abort.signal });
           if (converted) [blob, name] = [converted, name.replace(/\.\w{1,8}$/, '') + '.pdf'];
           else kept = true;
           progress.step = '';
