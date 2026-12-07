@@ -46,7 +46,7 @@ Nothing to install. Word and PowerPoint files are converted by **Blackboard Ally
 
 ## Install
 
-Download the zip from the [latest release](https://github.com/ksa402/blackboard-course-downloader/releases/latest), extract it, and add the folder with **Load unpacked** in `chrome://extensions` (Developer mode).
+Download the zip from the [latest release](https://github.com/ksa402/blackboard-bulk-downloader/releases/latest), extract it, and add the folder with **Load unpacked** in `chrome://extensions` (Developer mode).
 
 ## Privacy
 
