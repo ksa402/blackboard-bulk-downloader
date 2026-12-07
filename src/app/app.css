@@ -1,0 +1,77 @@
+/* the file list page: the popup's design, a little wider */
+html {
+  background: var(--sunken);
+}
+
+body {
+  width: min(640px, calc(100% - 24px));
+  margin: 24px auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+#list {
+  list-style: none;
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#list li + li {
+  border-top: 1px solid var(--line);
+}
+
+#list .folder {
+  padding: 6px 12px;
+  background: var(--sunken);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.file input {
+  accent-color: var(--accent);
+}
+
+.file span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.file em[data-kind='success'] {
+  color: var(--success);
+}
+
+.file em[data-kind='error'] {
+  color: var(--danger);
+}
+
+.all {
+  font-weight: 600;
+}
+
+#converter a {
+  color: var(--accent-text);
+}
+
+#converter code {
+  user-select: all;
+}

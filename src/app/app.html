@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-product="blackboard">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Course Files Downloader</title>
+    <link rel="stylesheet" href="../shared/ui.css" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header class="head">
+      <img src="../icons/icon128.png" alt="" />
+      <div>
+        <h1 data-t="title"></h1>
+        <p id="course">Blackboard</p>
+      </div>
+      <select class="lang" data-ui="lang" aria-label="Language"></select>
+    </header>
+
+    <div class="state" id="state" data-state="idle" role="status"><p id="state-text">…</p></div>
+
+    <main>
+      <section id="list-section" hidden>
+        <label class="file all"><input type="checkbox" id="all" checked /><span data-t="all"></span></label>
+        <ul id="list"></ul>
+      </section>
+
+      <section id="choose" hidden>
+        <h2 data-t="how"></h2>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="mode" value="zip" />
+            <span><strong data-t="zip"></strong><small data-t="zipHint"></small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="single" />
+            <span><strong data-t="single"></strong><small data-t="singleHint"></small></span>
+          </label>
+        </div>
+        <label class="row" style="margin-top: 12px">
+          <span><strong data-t="pdf"></strong><small data-t="pdfHint"></small></span>
+          <input type="checkbox" class="switch" id="pdf" />
+        </label>
+      </section>
+
+      <section>
+        <div class="progress" id="progress" hidden><i></i></div>
+        <p class="notice" id="notice" role="status" hidden></p>
+        <p class="notice" id="converter" data-kind="error" hidden>
+          <span data-t="converterMissing"></span>
+          <a
+            href="https://github.com/ksa402/blackboard-course-downloader/releases/latest/download/course-pdf-converter.zip"
+            data-t="converterGet"
+          ></a>
+          <span data-t="converterId"></span> <code id="extension-id" dir="ltr"></code>
+        </p>
+        <div class="actions">
+          <button type="button" class="btn primary block" id="download" hidden></button>
+          <button type="button" class="btn danger block" id="stop" data-t="stop" hidden></button>
+          <button type="button" class="btn primary block" id="retry" data-t="retry" hidden></button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a data-ui="support" target="_blank" rel="noopener">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3" />
+        </svg>
+        <span data-ui="support-text"></span>
+      </a>
+      <span data-ui="version"></span>
+    </footer>
+
+    <script src="../shared/words.js"></script>
+    <script src="../shared/ui.js"></script>
+    <script src="../shared/options.js"></script>
+    <script src="../engine/jszip.min.js"></script>
+    <script src="blackboard.js"></script>
+    <script src="pdf.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

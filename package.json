@@ -1,0 +1,10 @@
+{
+  "name": "blackboard-course-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "format": "prettier --write \"src/{app,background,content,popup,shared}/**\"",
+    "lint": "eslint src",
+    "package": "python tools/package.py"
+  }
+}

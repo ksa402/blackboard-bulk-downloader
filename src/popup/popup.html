@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-product="blackboard">
+  <head>
+    <meta charset="utf-8" />
+    <title>Course Files Downloader</title>
+    <link rel="stylesheet" href="../shared/ui.css" />
+  </head>
+  <body>
+    <header class="head">
+      <img src="../icons/icon128.png" alt="" />
+      <div>
+        <h1 data-t="title"></h1>
+        <p>Blackboard</p>
+      </div>
+      <select class="lang" data-ui="lang" aria-label="Language"></select>
+    </header>
+
+    <div class="state" id="state" data-state="idle" role="status"><p id="state-text">…</p></div>
+
+    <main>
+      <section>
+        <h2 data-t="how"></h2>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" name="mode" value="zip" />
+            <span><strong data-t="zip"></strong><small data-t="zipHint"></small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="mode" value="single" />
+            <span><strong data-t="single"></strong><small data-t="singleHint"></small></span>
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <label class="row">
+          <span><strong data-t="pdf"></strong><small data-t="pdfHint"></small></span>
+          <input type="checkbox" class="switch" id="pdf" />
+        </label>
+        <label class="row">
+          <span><strong data-t="pageSwitch"></strong></span>
+          <input type="checkbox" class="switch" id="page-button" />
+        </label>
+      </section>
+
+      <section>
+        <button type="button" class="btn primary block" id="start" data-t="start" disabled></button>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <a data-ui="support" target="_blank" rel="noopener">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3" />
+        </svg>
+        <span data-ui="support-text"></span>
+      </a>
+      <span data-ui="version"></span>
+    </footer>
+
+    <script src="../shared/words.js"></script>
+    <script src="../shared/ui.js"></script>
+    <script src="../shared/options.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

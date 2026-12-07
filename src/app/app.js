@@ -1,0 +1,227 @@
+/**
+ * Course Files Downloader: the page that lists a course's files and downloads them.
+ */
+
+(async function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const origin = params.get('origin') || '';
+  const course = params.get('course') || '';
+
+  let phase = 'scanning'; // scanning | ready | working | finished | error
+  let data = { name: '', files: [], links: [] };
+  let found = 0;
+  let problem = 'scanFailed';
+  let progress = { done: 0, total: 0, step: '' };
+  let summary = null; // { saved, failed, kept, stopped }
+  let abort = null;
+
+  const selected = () => data.files.filter((file) => file.selected);
+
+  function render() {
+    const status = {
+      scanning: () => `${UI.t('scanning')} ${found || ''}`,
+      ready: () => (data.files.length ? UI.t('found', data.files.length) : UI.t('none')),
+      working: () => `${UI.t('working', progress.done, progress.total)} ${progress.step && UI.t(progress.step)}`,
+      finished: () => (summary.stopped ? UI.t('stopped') : UI.t('done', summary.saved)),
+      error: () => UI.t(problem),
+    };
+    $('state-text').textContent = status[phase]();
+    $('state').dataset.state = phase === 'error' ? 'warn' : phase === 'scanning' ? 'idle' : 'on';
+    $('course').textContent = data.name || 'Blackboard';
+
+    const listed = phase !== 'scanning' && phase !== 'error' && data.files.length > 0;
+    $('list-section').hidden = !listed;
+    $('choose').hidden = !listed || phase === 'working';
+    $('download').hidden = !listed || phase === 'working';
+    $('download').textContent = UI.t('download', selected().length);
+    $('download').disabled = !selected().length;
+    $('stop').hidden = phase !== 'working';
+    $('retry').hidden = phase !== 'error';
+    $('progress').hidden = phase !== 'working';
+    $('progress').firstElementChild.style.width = `${(100 * progress.done) / (progress.total || 1)}%`;
+
+    const notes = [];
+    if (phase === 'finished') {
+      if (summary.failed) notes.push(UI.t('failed', summary.failed));
+      if (summary.kept) notes.push(UI.t('kept', summary.kept));
+    }
+    if (listed && data.links.length) notes.push(UI.t('links', data.links.length));
+    $('notice').hidden = !notes.length;
+    $('notice').textContent = notes.join('. ');
+    $('notice').dataset.kind = summary?.failed ? 'error' : '';
+
+    for (const file of data.files) {
+      if (!file.mark) continue;
+      const kind = { failed: 'error', done: 'success' }[file.state] || '';
+      file.mark.dataset.kind = kind;
+      file.mark.textContent =
+        { done: '✓', failed: UI.t('rowFailed'), kept: UI.t('rowKept'), busy: '…' }[file.state] || '';
+    }
+  }
+
+  function drawList() {
+    const rows = [];
+    let folder = '';
+    for (const file of data.files) {
+      const path = file.folder.join(' / ');
+      if (path !== folder) {
+        folder = path;
+        const heading = document.createElement('li');
+        heading.className = 'folder';
+        heading.textContent = path || data.name;
+        rows.push(heading);
+      }
+      const row = document.createElement('li');
+      row.innerHTML = '<label class="file"><input type="checkbox" checked /><span dir="auto"></span><em></em></label>';
+      row.querySelector('span').textContent = file.name || '…';
+      file.box = row.querySelector('input');
+      file.label = row.querySelector('span');
+      file.mark = row.querySelector('em');
+      file.selected = true;
+      file.box.addEventListener('change', () => {
+        file.selected = file.box.checked;
+        $('all').checked = data.files.every((one) => one.selected);
+        render();
+      });
+      rows.push(row);
+    }
+    $('list').replaceChildren(...rows);
+  }
+
+  async function scan() {
+    phase = 'scanning';
+    found = 0;
+    render();
+    try {
+      // only Blackboard's own addresses are ever read with the person's session
+      if (!/^https:\/\/[\w-]+(\.[\w-]+)*\.blackboard\.com$/.test(origin) || !/^_\d+_\d+$/.test(course)) {
+        throw new Error('address');
+      }
+      data = await BCD.scan(origin, course, (count) => {
+        found = count;
+        render();
+      });
+      data.files.sort((a, b) => a.folder.join('/').localeCompare(b.folder.join('/')));
+      drawList();
+      phase = 'ready';
+    } catch (error) {
+      problem = error.status === 401 ? 'signIn' : 'scanFailed';
+      phase = 'error';
+    }
+    render();
+  }
+
+  /** "name (2).pdf" when the same name is already taken in that folder. */
+  function unique(taken, path) {
+    const dot = path.lastIndexOf('.');
+    const [stem, ext] = dot > path.lastIndexOf('/') ? [path.slice(0, dot), path.slice(dot)] : [path, ''];
+    let name = path;
+    for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${stem} (${i})${ext}`;
+    taken.add(name.toLowerCase());
+    return name;
+  }
+
+  async function save(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    try {
+      await chrome.downloads.download({ url, filename, conflictAction: 'uniquify' });
+    } catch {
+      // a character the browser refuses in a name: keep the ending, lose the rest
+      const ext = /\.\w{1,8}$/.exec(filename)?.[0] || '';
+      await chrome.downloads.download({ url, filename: `course-file${ext}`, conflictAction: 'uniquify' });
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
+  }
+
+  async function download() {
+    const files = selected();
+    const { mode, pdf } = BCD.options;
+    const zip = mode === 'zip' ? new JSZip() : null;
+    const taken = new Set();
+    const courseFolder = BCD.clean(data.name) || 'course';
+    abort = new AbortController();
+    summary = { saved: 0, failed: 0, kept: 0, stopped: false };
+    progress = { done: 0, total: files.length, step: '' };
+    phase = 'working';
+    $('converter').hidden = true;
+    data.files.forEach((file) => (file.state = ''));
+    render();
+
+    for (const file of files) {
+      if (abort.signal.aborted) break;
+      file.state = 'busy';
+      render();
+      try {
+        let { blob, name } = await BCD.fetchFile(file, abort.signal);
+        let kept = false;
+        if (pdf && !/\.pdf$/i.test(name)) {
+          progress.step = 'converting';
+          render();
+          const converted = await BCD.pdf.convert(blob, name);
+          if (converted) [blob, name] = [converted, name.replace(/\.\w{1,8}$/, '') + '.pdf'];
+          else kept = true;
+          progress.step = '';
+        }
+        file.label.textContent = name;
+        const path = unique(taken, [...file.folder, name].join('/'));
+        if (zip) zip.file(path, blob);
+        else await save(blob, `${courseFolder}/${path}`);
+        file.state = kept ? 'kept' : 'done';
+        summary.saved++;
+        if (kept) summary.kept++;
+      } catch {
+        if (abort.signal.aborted) break;
+        file.state = 'failed';
+        summary.failed++;
+      }
+      progress.done++;
+      render();
+    }
+
+    summary.stopped = abort.signal.aborted;
+    const converterMissing = BCD.pdf.converterMissing;
+    BCD.pdf.close();
+
+    // what was gathered before a stop is still worth having
+    if (summary.saved) {
+      if (data.links.length) {
+        const text = data.links.map((link) => `${link.title}\r\n${link.url}\r\n`).join('\r\n');
+        const blob = new Blob([`﻿${text}`], { type: 'text/plain' });
+        const name = `${UI.t('linksFile')}.txt`;
+        if (zip) zip.file(unique(taken, name), blob);
+        else await save(blob, `${courseFolder}/${name}`);
+      }
+      if (zip) {
+        progress.step = 'packing';
+        render();
+        // lecture files are already compressed, so they are only stored
+        await save(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), `${courseFolder}.zip`);
+      }
+    }
+    phase = 'finished';
+    $('converter').hidden = !converterMissing;
+    render();
+  }
+
+  $('extension-id').textContent = chrome.runtime.id;
+  $('all').addEventListener('change', () => {
+    data.files.forEach((file) => (file.selected = file.box.checked = $('all').checked));
+    render();
+  });
+  $('download').addEventListener('click', download);
+  $('stop').addEventListener('click', () => {
+    abort?.abort();
+    BCD.pdf.stop();
+  });
+  $('retry').addEventListener('click', scan);
+  window.addEventListener('beforeunload', (event) => {
+    if (phase === 'working') event.preventDefault();
+  });
+
+  UI.start(WORDS, render);
+  await BCD.bindOptions(render);
+  scan();
+})();
