@@ -10,7 +10,7 @@ The extension does not collect, transmit or sell any data, and has no server of 
 - Files go from Blackboard to your computer. With PDF conversion on, Word and PowerPoint files are converted by your institution's Blackboard Ally service, asked from the course page with your own Blackboard session, the same way the *Download alternative formats* button does.
 - Only your choices (download mode, PDF, page button, language) are stored, in the browser.
 
-Permissions: `storage` for those choices, `activeTab` to see whether the current tab is a course, `downloads` to save the files, access to `blackboard.com` and `blackboardcdn.com` to read them, and, only when you turn PDF conversion on, access to `amazonaws.com`, where Ally keeps the converted files.
+Permissions: `storage` for those choices, `activeTab` to see whether the current tab is a course, `downloads` to save the files, access to `blackboard.com` and `blackboardcdn.com` to read them, and `tabs` to find the open course page, from which Ally is asked for PDF versions.
 
 ## العربية
 

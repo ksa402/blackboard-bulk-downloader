@@ -14,7 +14,7 @@
   let data = { name: '', files: [], links: [] };
   let found = 0;
   let problem = 'scanFailed';
-  let progress = { done: 0, total: 0, step: '' };
+  let progress = { done: 0, total: 0, step: '', file: null };
   let summary = null; // { saved, failed, kept, stopped }
   let abort = null;
   let pdfProblem = ''; // why some files could not become PDF
@@ -25,7 +25,7 @@
     const status = {
       scanning: () => `${UI.t('scanning')} ${found || ''}`,
       ready: () => (data.files.length ? UI.t('found', data.files.length) : UI.t('none')),
-      working: () => `${UI.t('working', progress.done, progress.total)} ${progress.step && UI.t(progress.step)}`,
+      working: () => `${Math.round((100 * progress.done) / (progress.total || 1))}%`,
       finished: () => (summary.stopped ? UI.t('stopped') : UI.t('done', summary.saved)),
       error: () => UI.t(problem),
     };
@@ -41,8 +41,21 @@
     $('download').disabled = !selected().length;
     $('stop').hidden = phase !== 'working';
     $('retry').hidden = phase !== 'error';
-    $('progress').hidden = phase !== 'working';
-    $('progress').firstElementChild.style.width = `${(100 * progress.done) / (progress.total || 1)}%`;
+    // the working panel: count, share done, the file, and what is being done to it
+    const working = phase === 'working';
+    const share = Math.round((100 * progress.done) / (progress.total || 1));
+    $('now').hidden = !working;
+    $('now-count').textContent = UI.t('nowCount', Math.min(progress.done + 1, progress.total), progress.total);
+    $('now-percent').textContent = `${share}%`;
+    $('now-bar').style.width = `${Math.max(share, 3)}%`;
+    $('now-file').textContent = progress.file?.label.textContent || '';
+    $('now-step').textContent = progress.step ? UI.t(progress.step) : '';
+    document.title = working ? `(${share}%) ${UI.t('title')}` : UI.t('title');
+
+    // the chosen files cannot change once the download has started
+    $('list-section').toggleAttribute('data-locked', working);
+    $('all').disabled = working;
+    data.files.forEach((file) => file.box && (file.box.disabled = working));
 
     const notes = [];
     if (phase === 'finished') {
@@ -57,10 +70,9 @@
 
     for (const file of data.files) {
       if (!file.mark) continue;
-      const kind = { failed: 'error', done: 'success' }[file.state] || '';
+      const kind = { failed: 'error', done: 'success', busy: 'busy' }[file.state] || '';
       file.mark.dataset.kind = kind;
-      file.mark.textContent =
-        { done: '✓', failed: UI.t('rowFailed'), kept: UI.t('rowKept'), busy: '…' }[file.state] || '';
+      file.mark.textContent = { done: '✓', failed: UI.t('rowFailed'), kept: UI.t('rowKept') }[file.state] || '';
     }
   }
 
@@ -84,6 +96,7 @@
       file.mark = row.querySelector('em');
       file.selected = true;
       file.box.addEventListener('change', () => {
+        if (phase === 'working') return;
         file.selected = file.box.checked;
         $('all').checked = data.files.every((one) => one.selected);
         render();
@@ -154,12 +167,15 @@
     for (const file of files) {
       if (abort.signal.aborted) break;
       file.state = 'busy';
+      progress.file = file;
+      progress.step = 'fetching';
       render();
+      file.mark.closest('li').scrollIntoView({ block: 'nearest' });
       try {
         let { blob, name, allyId } = await BCD.fetchFile(file, abort.signal);
         let kept = false;
         if (pdf && !/\.pdf$/i.test(name)) {
-          progress.step = 'converting';
+          progress.step = /\.(jpe?g|png|gif|webp|bmp|txt|csv)$/i.test(name) ? 'convertingHere' : 'converting';
           render();
           const converted = await BCD.pdf.convert(blob, name, { origin, course, file, allyId, signal: abort.signal });
           if (converted) [blob, name] = [converted, name.replace(/\.\w{1,8}$/, '') + '.pdf'];
@@ -196,6 +212,8 @@
       }
       if (zip) {
         progress.step = 'packing';
+        progress.file = null;
+        progress.done = progress.total - 1;
         render();
         // lecture files are already compressed, so they are only stored
         await save(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), `${courseFolder}.zip`);

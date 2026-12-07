@@ -23,15 +23,7 @@ BCD.bindOptions = async function (onChange) {
   pageButton?.addEventListener('change', () =>
     chrome.storage.local.set({ pageButton: pageButton.checked }),
   );
-  pdf.addEventListener('change', async () => {
-    // Word and PowerPoint are converted by Blackboard Ally; saying no still converts pictures and text
-    if (pdf.checked) {
-      await chrome.permissions
-        .request({ origins: ['https://*.amazonaws.com/*'] })
-        .catch(() => {});
-    }
-    chrome.storage.local.set({ pdf: pdf.checked });
-  });
+  pdf.addEventListener('change', () => chrome.storage.local.set({ pdf: pdf.checked }));
 
   chrome.storage.onChanged.addListener((changes) => {
     for (const key of Object.keys(BCD.options)) {

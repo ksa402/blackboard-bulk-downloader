@@ -21,7 +21,7 @@ body {
 
 #list {
   list-style: none;
-  max-height: 46vh;
+  max-height: 34vh;
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -74,4 +74,175 @@ body {
 
 .all {
   font-weight: 600;
+}
+
+/* the support link sits next to the language, where it is seen without scrolling */
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+}
+
+.top-actions .lang {
+  align-self: auto;
+}
+
+.support-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, #ffdd00 55%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, #ffdd00 14%, var(--surface));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.support-top:hover {
+  background: color-mix(in srgb, #ffdd00 26%, var(--surface));
+}
+
+.support-top svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- what is happening right now ---------- */
+#now {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.now-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.now-head b {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 10px;
+  margin-block: 10px 8px;
+  border-radius: 5px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 8px,
+      rgba(255, 255, 255, 0.18) 8px 16px
+    ),
+    var(--accent);
+  background-size: 23px 100%, auto;
+  transition: width 0.3s;
+  animation: stripes 0.8s linear infinite;
+}
+
+#now-file {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#now-step {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.spinner,
+.file em[data-kind='busy']::before {
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--accent-text) 30%, transparent);
+  border-top-color: var(--accent-text);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+
+.file em[data-kind='busy']::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+}
+
+/* the file being worked on stands out in the list */
+#list li:has(em[data-kind='busy']) {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+/* once the download starts the choice is fixed */
+#list-section[data-locked] .file {
+  cursor: default;
+}
+
+#list-section[data-locked] li:has(input:not(:checked)) {
+  opacity: 0.45;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes stripes {
+  to {
+    background-position: 23px 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .bar i,
+  .file em[data-kind='busy']::before {
+    animation: none;
+  }
+}
+
+/* a warning nobody can miss while files are on their way */
+.keep-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warning) 18%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warning) 60%, var(--surface));
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.keep-open svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }

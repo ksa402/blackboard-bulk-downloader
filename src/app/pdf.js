@@ -141,9 +141,18 @@
       .sendMessage(tab.id, { type: 'ALLY_PDF', course, contentId: file.contentId, fileId: allyId })
       .catch(() => ({ error: 'allyMissing' }));
     if (answer?.error === 'allyMissing') problem = 'allyMissing';
-    if (!answer?.url || !/^https:\/\/[\w.-]+\.amazonaws\.com\//.test(answer.url)) return null;
-    const pdf = await fetch(answer.url, { signal });
-    return pdf.ok ? pdf.blob() : null;
+    if (!answer?.id) return null;
+    const parts = [];
+    for (let at = 0; ; ) {
+      if (signal?.aborted) return null;
+      const piece = await chrome.tabs.sendMessage(tab.id, { type: 'ALLY_PART', id: answer.id, at });
+      if (!piece?.chunk && !piece?.last) return null;
+      const bytes = Uint8Array.from(atob(piece.chunk), (c) => c.charCodeAt(0));
+      parts.push(bytes);
+      at += bytes.length;
+      if (piece.last) break;
+    }
+    return new Blob(parts, { type: 'application/pdf' });
   }
 
   BCD.pdf = {

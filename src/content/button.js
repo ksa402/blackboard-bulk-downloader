@@ -59,12 +59,39 @@
     throw new Error('timeout');
   }
 
+  // A finished PDF is fetched here as well (Ally lets Blackboard's pages read it, so the extension needs no
+  // permission of its own), then handed to the download page in pieces, which is what messages can carry.
+  const PIECE = 8 * 1024 * 1024;
+  const ready = new Map();
+  let count = 0;
+  const toText = (bytes) => {
+    let binary = '';
+    for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+    return btoa(binary);
+  };
+
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    if (message?.type !== 'ALLY_PDF' || sender.id !== chrome.runtime.id) return false;
+    if (sender.id !== chrome.runtime.id) return false;
+    if (message?.type === 'ALLY_PART') {
+      const bytes = ready.get(message.id);
+      if (!bytes) return reply({ error: 'failed' });
+      const at = Number(message.at) || 0;
+      const last = at + PIECE >= bytes.length;
+      reply({ chunk: toText(bytes.subarray(at, at + PIECE)), last });
+      if (last) ready.delete(message.id);
+      return false;
+    }
+    if (message?.type !== 'ALLY_PDF') return false;
     const { course, contentId, fileId } = message;
     if (!/^_\d+_\d+$/.test(course) || !/^_\d+_\d+$/.test(contentId)) return false;
     allyPdf(course, contentId, /^_\d+_\d+$/.test(fileId) ? fileId : '')
-      .then((url) => reply({ url }))
+      .then(async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const id = `pdf${++count}`;
+        ready.set(id, new Uint8Array(await response.arrayBuffer()));
+        reply({ id });
+      })
       .catch((error) => reply({ error: /no ally/.test(error.message) ? 'allyMissing' : 'failed' }));
     return true; // the answer comes later
   });
