@@ -29,12 +29,9 @@ Open a course, press **Download course files** at the bottom of the page, then p
 
 ## Convert to PDF
 
-Pictures and text files are converted in the browser. Word, PowerPoint and Excel files need Microsoft Office on Windows and a small converter:
+Nothing to install. Word and PowerPoint files are converted by **Blackboard Ally**, the service behind the *Download alternative formats* button (its *Tagged PDF* version), so it works where your institution has Ally. Pictures and text files are converted in the browser. Other formats (video, zip and so on) are kept as they are.
 
-1. Turn on **Convert to PDF** and press **Get the converter** on the download page.
-2. Extract the downloaded zip and run `install.bat` once.
-
-`uninstall.bat` removes it. Other formats (video, zip and so on) are kept as they are.
+Keep the course page open while downloading: the extension uses the Ally session Blackboard gives that page.
 
 ## Install
 

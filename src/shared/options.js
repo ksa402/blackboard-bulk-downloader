@@ -24,8 +24,12 @@ BCD.bindOptions = async function (onChange) {
     chrome.storage.local.set({ pageButton: pageButton.checked }),
   );
   pdf.addEventListener('change', async () => {
-    // Office files need to reach the converter on this computer; saying no still converts the rest
-    if (pdf.checked) await chrome.permissions.request({ permissions: ['nativeMessaging'] }).catch(() => {});
+    // Word and PowerPoint are converted by Blackboard Ally; saying no still converts pictures and text
+    if (pdf.checked) {
+      await chrome.permissions
+        .request({ origins: ['https://*.ally.ac/*', 'https://*.amazonaws.com/*'] })
+        .catch(() => {});
+    }
     chrome.storage.local.set({ pdf: pdf.checked });
   });
 

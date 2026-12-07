@@ -17,6 +17,7 @@
   let progress = { done: 0, total: 0, step: '' };
   let summary = null; // { saved, failed, kept, stopped }
   let abort = null;
+  let pdfProblem = ''; // why some files could not become PDF
 
   const selected = () => data.files.filter((file) => file.selected);
 
@@ -47,6 +48,7 @@
     if (phase === 'finished') {
       if (summary.failed) notes.push(UI.t('failed', summary.failed));
       if (summary.kept) notes.push(UI.t('kept', summary.kept));
+      if (summary.kept && pdfProblem) notes.push(UI.t(pdfProblem));
     }
     if (listed && data.links.length) notes.push(UI.t('links', data.links.length));
     $('notice').hidden = !notes.length;
@@ -91,12 +93,6 @@
     $('list').replaceChildren(...rows);
   }
 
-  /** The installer is offered as soon as Office files would need it, and goes away once it answers. */
-  async function checkConverter() {
-    const needed = BCD.options.pdf && data.files.some((file) => BCD.pdf.needsConverter(file.name));
-    $('converter').hidden = !needed || phase === 'working' || (await BCD.pdf.installed());
-  }
-
   async function scan() {
     phase = 'scanning';
     found = 0;
@@ -113,7 +109,6 @@
       data.files.sort((a, b) => a.folder.join('/').localeCompare(b.folder.join('/')));
       drawList();
       phase = 'ready';
-      checkConverter();
     } catch (error) {
       problem = error.status === 401 ? 'signIn' : 'scanFailed';
       phase = 'error';
@@ -153,7 +148,6 @@
     summary = { saved: 0, failed: 0, kept: 0, stopped: false };
     progress = { done: 0, total: files.length, step: '' };
     phase = 'working';
-    $('converter').hidden = true;
     data.files.forEach((file) => (file.state = ''));
     render();
 
@@ -162,12 +156,12 @@
       file.state = 'busy';
       render();
       try {
-        let { blob, name } = await BCD.fetchFile(file, abort.signal);
+        let { blob, name, allyId } = await BCD.fetchFile(file, abort.signal);
         let kept = false;
         if (pdf && !/\.pdf$/i.test(name)) {
           progress.step = 'converting';
           render();
-          const converted = await BCD.pdf.convert(blob, name);
+          const converted = await BCD.pdf.convert(blob, name, { course, allyId, signal: abort.signal });
           if (converted) [blob, name] = [converted, name.replace(/\.\w{1,8}$/, '') + '.pdf'];
           else kept = true;
           progress.step = '';
@@ -189,7 +183,7 @@
     }
 
     summary.stopped = abort.signal.aborted;
-    BCD.pdf.close();
+    pdfProblem = BCD.pdf.takeProblem();
 
     // what was gathered before a stop is still worth having
     if (summary.saved) {
@@ -209,23 +203,14 @@
     }
     phase = 'finished';
     render();
-    checkConverter();
   }
 
-  $('get-converter').addEventListener('click', async () => {
-    await save(await BCD.pdf.installer(), 'course-pdf-converter.zip');
-  });
-  // coming back after installing it
-  window.addEventListener('focus', checkConverter);
   $('all').addEventListener('change', () => {
     data.files.forEach((file) => (file.selected = file.box.checked = $('all').checked));
     render();
   });
   $('download').addEventListener('click', download);
-  $('stop').addEventListener('click', () => {
-    abort?.abort();
-    BCD.pdf.stop();
-  });
+  $('stop').addEventListener('click', () => abort?.abort());
   $('retry').addEventListener('click', scan);
   window.addEventListener('beforeunload', (event) => {
     if (phase === 'working') event.preventDefault();
@@ -234,7 +219,6 @@
   UI.start(WORDS, render);
   await BCD.bindOptions(() => {
     render();
-    checkConverter();
   });
   scan();
 })();

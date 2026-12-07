@@ -126,6 +126,7 @@
             {
               url: `${origin}${base}/contents/${item.id}/attachments/${one.id}/download`,
               name: clean(one.fileName),
+              allyId: one.id,
             },
             folder,
           );
@@ -187,7 +188,9 @@
     const name = named
       ? file.name
       : serverName(response) || `${file.name || 'file'}${type ? `.${type}` : ''}`;
-    return { blob, name };
+    // Ally names a file the way its address does: ".../xid-41770606_1" is "_41770606_1"
+    const xid = /\/xid-(\d+_\d+)/.exec(response.url) || /\/xid-(\d+_\d+)/.exec(file.url);
+    return { blob, name, allyId: xid ? `_${xid[1]}` : file.allyId || '' };
   }
 
   BCD.scan = scan;

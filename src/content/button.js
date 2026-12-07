@@ -7,6 +7,13 @@
 
   if (window !== window.top) return;
 
+  window.addEventListener('message', (event) => {
+    if (event.source !== window || event.data?.source !== 'BCD_ALLY') return;
+    const { base, clientId, token } = event.data;
+    chrome.runtime.sendMessage({ type: 'ALLY', base, clientId, token }).catch(() => {});
+  });
+  window.postMessage({ source: 'BCD_ASK' }, location.origin);
+
   let language = '';
   let wanted = true;
   let host = null;
@@ -53,7 +60,7 @@
     if (!host) build();
     host.label.textContent = text();
     host.dir = ['ar', 'ur'].includes(language || document.documentElement.lang.slice(0, 2)) ? 'rtl' : 'ltr';
-    if (!host.isConnected) document.body.appendChild(host);
+    if (!host.isConnected && document.body) document.body.appendChild(host);
   }
 
   chrome.storage.local.get({ uiLang: '', pageButton: true }).then((saved) => {

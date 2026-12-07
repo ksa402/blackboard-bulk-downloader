@@ -1,6 +1,7 @@
 /**
- * Turns files into PDF. Pictures and plain text are done here in the browser; Word, PowerPoint and
- * Excel files go to the converter on this computer, which uses the installed Office.
+ * Turns files into PDF without installing anything. Word and PowerPoint files are converted by
+ * Blackboard's own Ally service (its "Tagged PDF" alternative format); pictures and plain text are
+ * drawn into a PDF here in the browser.
  */
 
 (function () {
@@ -8,9 +9,7 @@
 
   const PICTURE = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
   const TEXT = ['txt', 'csv', 'md', 'log', 'c', 'cpp', 'h', 'java', 'py', 'js', 'sql', 'json', 'xml'];
-  const OFFICE = ['doc', 'docx', 'docm', 'rtf', 'ppt', 'pptx', 'pptm', 'pps', 'ppsx', 'xls', 'xlsx', 'xlsm'];
-  const HOST = 'com.ksa402.course_pdf';
-  const CHUNK = 512 * 1024;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   /* ---------- a small PDF made of one JPEG per page ---------- */
 
@@ -122,140 +121,62 @@
     return writePdf(pages);
   }
 
-  /* ---------- Office files, through the converter ---------- */
+  /* ---------- everything else, through Blackboard Ally ---------- */
 
-  const toText = (bytes) => {
-    let binary = '';
-    for (let at = 0; at < bytes.length; at += 0x8000) {
-      binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+  let problem = ''; // '' | 'allyMissing' | 'allyExpired'
+
+  /** Ally's PDF version of one course file, or null. */
+  async function fromAlly(course, fileId, signal) {
+    const { ally } = await chrome.storage.session.get('ally');
+    if (!ally?.token || !fileId) {
+      problem ||= 'allyMissing';
+      return null;
     }
-    return btoa(binary);
-  };
-
-  let port = null;
-  let job = null; // { id, parts, done, timer }
-  let missing = false;
-  let count = 0;
-
-  function settle(pdf) {
-    if (!job) return;
-    clearTimeout(job.timer);
-    const { done } = job;
-    job = null;
-    done(pdf);
-  }
-
-  function connect() {
-    if (port) return true;
-    if (!chrome.runtime.connectNative) return false;
-    port = chrome.runtime.connectNative(HOST);
-    port.onMessage.addListener((message) => {
-      if (message.type === 'error' && message.id === job?.id) return settle(null);
-      if (message.type !== 'pdf' || message.id !== job?.id) return;
-      job.parts.push(Uint8Array.from(atob(message.chunk), (c) => c.charCodeAt(0)));
-      if (message.last) settle(new Blob(job.parts, { type: 'application/pdf' }));
-    });
-    port.onDisconnect.addListener(() => {
-      if (/not found|forbidden/i.test(chrome.runtime.lastError?.message || '')) missing = true;
-      port = null;
-      settle(null);
-    });
-    return true;
-  }
-
-  function fromOffice(blob, ext) {
-    if (missing || !connect()) {
-      missing = true;
-      return Promise.resolve(null);
-    }
-    return new Promise((done) => {
-      const mine = { id: `f${++count}`, parts: [], done };
-      job = mine;
-      mine.timer = setTimeout(() => {
-        BCD.pdf.stop();
-      }, 6 * 60 * 1000);
-      (async () => {
-        for (let at = 0; at === 0 || at < blob.size; at += CHUNK) {
-          const bytes = new Uint8Array(await blob.slice(at, at + CHUNK).arrayBuffer());
-          if (job !== mine || !port) return;
-          port.postMessage({
-            type: 'file',
-            id: mine.id,
-            ext,
-            chunk: toText(bytes),
-            last: at + CHUNK >= blob.size,
-          });
-        }
-      })().catch(() => settle(null));
-    });
-  }
-
-  /* ---------- the converter's installer, carried inside the extension ---------- */
-
-  /** A zip whose install.bat already knows this copy of the extension: extract and run it once. */
-  async function installer() {
-    const zip = new JSZip();
-    // Windows PowerShell needs the byte order mark kept, and cmd needs Windows line endings
-    const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
-    const crlf = (text) => text.replace(/\r?\n/g, '\r\n');
-    for (const name of ['host.ps1', 'host.bat', 'install.ps1', 'uninstall.bat']) {
-      const response = await fetch(chrome.runtime.getURL(`converter/${name}`));
-      zip.file(name, crlf(decoder.decode(await response.arrayBuffer())));
-    }
-    zip.file(
-      'install.bat',
-      crlf(`@echo off
-chcp 65001 >nul
-title Course PDF converter
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -ExtensionId ${chrome.runtime.id}
-echo.
-pause
-`),
-    );
-    return zip.generateAsync({ type: 'blob' });
-  }
-
-  /** Does the converter answer? */
-  function installed() {
-    if (!chrome.runtime.sendNativeMessage) return Promise.resolve(false);
-    return new Promise((done) => {
-      chrome.runtime.sendNativeMessage(HOST, { type: 'ping' }, (reply) => {
-        void chrome.runtime.lastError;
-        done(reply?.type === 'pong');
+    const url =
+      `${ally.base}/api/v1/${ally.clientId}/formats/${encodeURIComponent(course)}/` +
+      `${encodeURIComponent(fileId)}/Pdf?acceptTOU=true&formatParam=&asAttachment=true`;
+    // Ally makes the PDF the first time somebody asks for it, which can take a while
+    for (let tries = 0; tries < 60; tries++) {
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${ally.token}`, Accept: 'application/json' },
+        signal,
       });
-    });
+      if (response.status === 401) {
+        problem = 'allyExpired';
+        return null;
+      }
+      if (response.ok) {
+        const answer = await response.json().catch(() => ({}));
+        if (answer.url) {
+          const pdf = await fetch(answer.url, { signal });
+          return pdf.ok ? pdf.blob() : null;
+        }
+      } else if (response.status !== 202) {
+        return null;
+      }
+      await wait(3000);
+    }
+    return null;
   }
 
   BCD.pdf = {
-    installer,
-    installed,
-    needsConverter: (name) => OFFICE.includes(String(name).split('.').pop().toLowerCase()),
     /** The PDF, or null when this file has to stay as it is. */
-    async convert(blob, name) {
+    async convert(blob, name, { course, allyId, signal }) {
       const ext = name.split('.').pop().toLowerCase();
       try {
         if (PICTURE.includes(ext)) return await fromPicture(blob);
         if (TEXT.includes(ext)) return await fromText(blob);
-        if (OFFICE.includes(ext)) return await fromOffice(blob, ext);
-      } catch {
-        /* the original is kept */
+        return await fromAlly(course, allyId, signal);
+      } catch (error) {
+        if (signal?.aborted) throw error;
       }
       return null;
     },
-    /** The download is over: the converter closes Office and ends. */
-    close() {
-      try {
-        port?.postMessage({ type: 'bye' });
-      } catch {
-        port = null;
-      }
-      missing = false;
-    },
-    stop() {
-      const old = port;
-      port = null;
-      old?.disconnect();
-      settle(null);
+    /** Why files were left as they are, once the download is over. */
+    takeProblem() {
+      const found = problem;
+      problem = '';
+      return found;
     },
   };
 })();
