@@ -41,6 +41,6 @@ Download the zip from the [latest release](https://github.com/ksa402/blackboard-
 
 ## Limits
 
-Works on `*.blackboard.com`. It only reads what your own account can already open, and never opens tests or submits anything. Use the files according to your institution's rules.
+Works on any Blackboard Learn site, Ultra or the original interface. Sites on `blackboard.com` work at once; for a university's own address (such as `lms.example.edu`), press **Allow on this site** in the extension's window once. It only reads what your own account can already open, and never opens tests or submits anything. Use the files according to your institution's rules.
 
 [Privacy policy](PRIVACY.md). Not affiliated with Blackboard or Anthology.

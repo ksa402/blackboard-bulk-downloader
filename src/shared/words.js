@@ -6,6 +6,8 @@ const WORDS = {
   ar: {
     title: 'تنزيل ملفات المقرر',
     ready: 'صفحة مقرر جاهزة',
+    needAccess: "هذا موقع بلاك بورد خاص بالجامعة: اسمح للإضافة بالعمل عليه مرة واحدة",
+    allowSite: "السماح على هذا الموقع",
     away: 'افتح صفحة مقرر في بلاك بورد',
     pageButton: 'تنزيل ملفات المقرر',
     start: 'اعرض ملفات المقرر',
@@ -46,6 +48,8 @@ const WORDS = {
   en: {
     title: 'Course Files Downloader',
     ready: 'Course page ready',
+    needAccess: "This is your university's own Blackboard site: allow the extension on it once",
+    allowSite: "Allow on this site",
     away: 'Open a course page in Blackboard',
     pageButton: 'Download course files',
     start: 'Show course files',
@@ -86,6 +90,8 @@ const WORDS = {
   bn: {
     title: 'কোর্স ফাইল ডাউনলোডার',
     ready: 'কোর্স পেজ প্রস্তুত',
+    needAccess: "এটি বিশ্ববিদ্যালয়ের নিজস্ব Blackboard সাইট: একবার এক্সটেনশনটিকে অনুমতি দিন",
+    allowSite: "এই সাইটে অনুমতি দিন",
     away: 'Blackboard-এ একটি কোর্স পেজ খুলুন',
     pageButton: 'কোর্সের ফাইল ডাউনলোড',
     start: 'কোর্সের ফাইল দেখান',
@@ -126,6 +132,8 @@ const WORDS = {
   hi: {
     title: 'कोर्स फ़ाइल डाउनलोडर',
     ready: 'कोर्स पेज तैयार',
+    needAccess: "यह विश्वविद्यालय की अपनी Blackboard साइट है: एक्सटेंशन को एक बार अनुमति दें",
+    allowSite: "इस साइट पर अनुमति दें",
     away: 'Blackboard में कोई कोर्स पेज खोलें',
     pageButton: 'कोर्स की फ़ाइलें डाउनलोड करें',
     start: 'कोर्स की फ़ाइलें दिखाएँ',
@@ -166,6 +174,8 @@ const WORDS = {
   ur: {
     title: 'کورس فائل ڈاؤن لوڈر',
     ready: 'کورس کا صفحہ تیار ہے',
+    needAccess: "یہ یونیورسٹی کی اپنی بلیک بورڈ سائٹ ہے: ایکسٹینشن کو ایک بار اجازت دیں",
+    allowSite: "اس سائٹ پر اجازت دیں",
     away: 'بلیک بورڈ میں کوئی کورس کھولیں',
     pageButton: 'کورس کی فائلیں ڈاؤن لوڈ کریں',
     start: 'کورس کی فائلیں دکھائیں',
@@ -205,15 +215,27 @@ const WORDS = {
   },
 };
 
-/** Which course a Blackboard address belongs to, or null. */
+/**
+ * Which course a Blackboard address belongs to, or null. Universities run Blackboard on their own
+ * addresses too (lms.example.edu), so the site does not matter; Blackboard's own paths do:
+ * Ultra ("/ultra/courses/_123_1/...") and the original interface ("/webapps/...?course_id=_123_1").
+ */
 function courseOf(url) {
   try {
-    const { protocol, hostname, pathname, search, origin } = new URL(url);
-    if (protocol !== 'https:' || !hostname.endsWith('.blackboard.com')) return null;
+    const { protocol, pathname, search, origin } = new URL(url);
+    if (protocol !== 'https:') return null;
     const course =
-      /\/courses\/(_\d+_\d+)(\/|$)/.exec(pathname)?.[1] || /[?&]course_id=(_\d+_\d+)/.exec(search)?.[1];
+      /^\/ultra\/courses\/(_\d+_\d+)(\/|$)/.exec(pathname)?.[1] ||
+      (/^\/webapps\//.test(pathname) && /[?&]course_id=(_\d+_\d+)/.exec(search)?.[1]) ||
+      null;
     return course ? { origin, course } : null;
   } catch {
     return null;
   }
 }
+
+/** Sites on blackboard.com work at once; any other Blackboard site is allowed once, by the user. */
+const hasAccess = (origin) =>
+  /^https:\/\/[\w-]+(\.[\w-]+)*\.blackboard\.com$/.test(origin)
+    ? Promise.resolve(true)
+    : chrome.permissions.contains({ origins: [`${origin}/*`] });

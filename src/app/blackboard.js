@@ -68,7 +68,7 @@
       }
       if (!/^https?:$/.test(url.protocol)) continue;
       const label = info.fileName || info.linkName || info.alternativeText || el.textContent.trim();
-      if (url.hostname.endsWith('.blackboard.com') && (FILE_LINK.test(url.pathname) || info.mimeType)) {
+      if (url.origin === origin && (FILE_LINK.test(url.pathname) || info.mimeType)) {
         files.push({ url: url.href, name: clean(label) });
       } else if (el.tagName === 'A') {
         links.push({ url: url.href, title: label || url.href });
@@ -110,7 +110,7 @@
 
       if (handler === 'resource/x-bb-externallink' && item.contentHandler.url) {
         const url = new URL(item.contentHandler.url, origin);
-        if (url.hostname.endsWith('.blackboard.com') && FILE_LINK.test(url.pathname)) {
+        if (url.origin === origin && FILE_LINK.test(url.pathname)) {
           add({ url: url.href, name: title }, folder, item.id);
         } else {
           links.set(url.href, { url: url.href, title: item.title, folder });
