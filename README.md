@@ -4,13 +4,13 @@
 
 # Course Files Downloader for Blackboard
 
-Download every file of a Blackboard course in one click, and any single file in one press.
+Download every file of a Blackboard course in one click, any single file in one press, and lecture recordings as video.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
 
 </div>
 
-> **بالعربية:** نزّل كل ملفات المقرر من بلاك بورد بضغطة زر، حتى المخبّأة داخل المستندات: ملف مضغوط واحد باسم المادة أو كل ملف لحاله، مع تحويل Word وPowerPoint إلى PDF بدون تثبيت أي برنامج. وأيقونة تنزيل بجانب كل ملف بدل زر النقاط الثلاث، وزر لتنزيل تسجيلات المحاضرات في Collaborate. تعمل مع بلاك بورد أي جامعة، مجانية ومفتوحة المصدر.
+> **بالعربية:** نزّل كل ملفات المقرر من بلاك بورد بضغطة زر، حتى المخبّأة داخل المستندات: ملف مضغوط واحد باسم المادة أو كل ملف لحاله، مع تحويل Word وPowerPoint إلى PDF بدون تثبيت أي برنامج. وأيقونة تنزيل بجانب كل ملف بدل زر النقاط الثلاث. **وجديد:** زر «تنزيل التسجيل» في تسجيلات محاضرات Collaborate، ينزّل المحاضرة فيديو MP4 باسمها لتشاهدها بأي مشغل وبأي سرعة. تعمل مع بلاك بورد أي جامعة، مجانية ومفتوحة المصدر.
 
 ![A whole course in one click](store/screenshot1_1280x800.png)
 
@@ -39,6 +39,16 @@ Keep the Blackboard page open until the download ends: PDF conversion is asked f
 
 ![Any file in one press](store/screenshot3_1280x800.png)
 
+## Lecture recordings
+
+Collaborate's own player has no speed control, and the download option appears only when the instructor allows it. With this extension, every recording you can watch can also be saved:
+
+1. Open a lecture recording in Blackboard Collaborate and let it start playing.
+2. Press **Download recording** in the corner of the page.
+3. The lecture is saved as an MP4 under its own name, for example `Ch6_Part II - recording_1.mp4`, to watch in any player (VLC, mpv and so on) at any speed, even offline.
+
+The button saves the same video file the player is already showing, with your own session. To hide it, turn off **Download button on lecture recordings** in the extension's popup.
+
 ## Convert to PDF
 
 Nothing to install. Word and PowerPoint files are converted by **Blackboard Ally**, the service behind the *Download alternative formats* button (its *Tagged PDF* version), so it works where your university has Ally. Turning the option on accepts Ally's terms of use, as that button does. The first conversion of a file can take about 15 seconds. Pictures and text files are converted in the browser. Other formats (video, zip and so on) are kept as they are, and the extension says how many.
@@ -51,6 +61,6 @@ Download the zip from the [latest release](https://github.com/ksa402/blackboard-
 
 ## Privacy
 
-Nothing is collected or sent anywhere; there is no server. The extension reads only what your own account can already open, with your own Blackboard session, and never opens tests or submits anything. On sites that are not Blackboard it stops at once. Only your choices are stored, in the browser. [Privacy policy](PRIVACY.md).
+Nothing is collected or sent anywhere; there is no server. The extension reads only what your own account can already open, with your own Blackboard session, and never opens tests or submits anything. On sites that are not Blackboard or Collaborate it stops at once. Only your choices are stored, in the browser. [Privacy policy](PRIVACY.md).
 
 Use the files according to your university's rules. Not affiliated with Blackboard or Anthology.
