@@ -56,6 +56,7 @@
     $('list-section').toggleAttribute('data-locked', working);
     $('all').disabled = working;
     data.files.forEach((file) => file.box && (file.box.disabled = working));
+    folderBoxes.forEach(({ box }) => (box.disabled = working));
 
     const notes = [];
     if (phase === 'finished') {
@@ -76,34 +77,64 @@
     }
   }
 
+  // the instructor's page (a CV and a photo) is rarely wanted: it starts unticked
+  const INSTRUCTOR = /about\s+(the\s+)?instructors?|instructor\s+info|معلومات\s+عضو\s+هيئة\s+التدريس|عن\s+(المحاضر|الأستاذ|المدرس)/i;
+  const folderBoxes = [];
+
+  /** A folder's box is ticked when all its files are, half-ticked when some are. */
+  function syncFolders() {
+    for (const { box, files } of folderBoxes) {
+      const on = files.filter((file) => file.selected).length;
+      box.checked = on === files.length;
+      box.indeterminate = on > 0 && on < files.length;
+    }
+    $('all').checked = data.files.every((one) => one.selected);
+  }
+
   function drawList() {
     const rows = [];
-    let folder = '';
+    let folder = null;
+    folderBoxes.length = 0;
     for (const file of data.files) {
       const path = file.folder.join(' / ');
       if (path !== folder) {
         folder = path;
         const heading = document.createElement('li');
         heading.className = 'folder';
-        heading.textContent = path || data.name;
+        heading.innerHTML = '<label><input type="checkbox" /><span dir="auto"></span></label>';
+        heading.querySelector('span').textContent = path || data.name;
+        // the folder and every folder inside it
+        const inside = data.files.filter(
+          (one) => one.folder.length >= file.folder.length && file.folder.every((part, i) => one.folder[i] === part),
+        );
+        const box = heading.querySelector('input');
+        folderBoxes.push({ box, files: inside });
+        box.addEventListener('change', () => {
+          if (phase === 'working') return;
+          inside.forEach((one) => (one.selected = one.box.checked = box.checked));
+          syncFolders();
+          render();
+        });
         rows.push(heading);
       }
       const row = document.createElement('li');
-      row.innerHTML = '<label class="file"><input type="checkbox" checked /><span dir="auto"></span><em></em></label>';
+      row.innerHTML = '<label class="file"><input type="checkbox" /><span dir="auto"></span><em></em></label>';
       row.querySelector('span').textContent = file.name || '…';
       file.box = row.querySelector('input');
       file.label = row.querySelector('span');
       file.mark = row.querySelector('em');
-      file.selected = true;
+      file.selected = !file.folder.some((part) => INSTRUCTOR.test(part));
+      file.box.checked = file.selected;
       file.box.addEventListener('change', () => {
         if (phase === 'working') return;
         file.selected = file.box.checked;
-        $('all').checked = data.files.every((one) => one.selected);
+        syncFolders();
         render();
       });
       rows.push(row);
     }
     $('list').replaceChildren(...rows);
+    syncFolders();
   }
 
   async function scan() {
@@ -227,6 +258,7 @@
 
   $('all').addEventListener('change', () => {
     data.files.forEach((file) => (file.selected = file.box.checked = $('all').checked));
+    syncFolders();
     render();
   });
   $('download').addEventListener('click', download);
