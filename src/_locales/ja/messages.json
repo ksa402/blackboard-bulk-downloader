@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Blackboard コースファイル ダウンローダー"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "コースの全ファイルをワンクリックで、zip か個別に保存。PDF 変換にも対応し、講義の録画も MP4 で保存。無料。"

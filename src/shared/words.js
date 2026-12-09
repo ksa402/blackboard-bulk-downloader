@@ -4,7 +4,7 @@
 
 const WORDS = {
   ar: {
-    title: 'تنزيل ملفات المقرر',
+    title: 'blackboard-bulk-downloader',
     ready: 'صفحة مقرر جاهزة',
     away: 'افتح صفحة مقرر في بلاك بورد',
     pageButton: 'تنزيل ملفات المقرر',
@@ -51,7 +51,7 @@ const WORDS = {
     recordingHint: 'في تسجيلات Collaborate، لتشاهدها بأي مشغل وبأي سرعة',
   },
   en: {
-    title: 'Course Files Downloader',
+    title: 'blackboard-bulk-downloader',
     ready: 'Course page ready',
     away: 'Open a course page in Blackboard',
     pageButton: 'Download course files',
@@ -98,7 +98,7 @@ const WORDS = {
     recordingHint: 'On Collaborate recordings, to watch them in any player at any speed',
   },
   bn: {
-    title: 'কোর্স ফাইল ডাউনলোডার',
+    title: 'blackboard-bulk-downloader',
     ready: 'কোর্স পেজ প্রস্তুত',
     away: 'Blackboard-এ একটি কোর্স পেজ খুলুন',
     pageButton: 'কোর্সের ফাইল ডাউনলোড',
@@ -145,7 +145,7 @@ const WORDS = {
     recordingHint: 'Collaborate রেকর্ডিংয়ে, যেকোনো প্লেয়ারে যেকোনো গতিতে দেখার জন্য',
   },
   hi: {
-    title: 'कोर्स फ़ाइल डाउनलोडर',
+    title: 'blackboard-bulk-downloader',
     ready: 'कोर्स पेज तैयार',
     away: 'Blackboard में कोई कोर्स पेज खोलें',
     pageButton: 'कोर्स की फ़ाइलें डाउनलोड करें',
@@ -192,7 +192,7 @@ const WORDS = {
     recordingHint: 'Collaborate रिकॉर्डिंग पर, ताकि किसी भी प्लेयर में किसी भी स्पीड से देख सकें',
   },
   ur: {
-    title: 'کورس فائل ڈاؤن لوڈر',
+    title: 'blackboard-bulk-downloader',
     ready: 'کورس کا صفحہ تیار ہے',
     away: 'بلیک بورڈ میں کوئی کورس کھولیں',
     pageButton: 'کورس کی فائلیں ڈاؤن لوڈ کریں',
@@ -239,7 +239,7 @@ const WORDS = {
     recordingHint: 'Collaborate ریکارڈنگ پر، تاکہ کسی بھی پلیئر میں کسی بھی رفتار سے دیکھ سکیں',
   },
   es: {
-    title: 'Descargador de archivos del curso',
+    title: 'blackboard-bulk-downloader',
     ready: 'Página del curso lista',
     away: 'Abre la página de un curso en Blackboard',
     pageButton: 'Descargar archivos del curso',
@@ -286,7 +286,7 @@ const WORDS = {
     recordingHint: 'En las grabaciones de Collaborate, para verlas en cualquier reproductor y a cualquier velocidad',
   },
   pt: {
-    title: 'Baixador de arquivos do curso',
+    title: 'blackboard-bulk-downloader',
     ready: 'Página do curso pronta',
     away: 'Abra a página de um curso no Blackboard',
     pageButton: 'Baixar arquivos do curso',
@@ -333,7 +333,7 @@ const WORDS = {
     recordingHint: 'Nas gravações do Collaborate, para assistir em qualquer player e em qualquer velocidade',
   },
   fr: {
-    title: 'Téléchargeur des fichiers du cours',
+    title: 'blackboard-bulk-downloader',
     ready: 'Page du cours prête',
     away: 'Ouvrez la page d’un cours dans Blackboard',
     pageButton: 'Télécharger les fichiers du cours',
@@ -380,7 +380,7 @@ const WORDS = {
     recordingHint: 'Sur les enregistrements Collaborate, pour les regarder dans n\'importe quel lecteur, à toute vitesse',
   },
   de: {
-    title: 'Kursdateien-Downloader',
+    title: 'blackboard-bulk-downloader',
     ready: 'Kursseite bereit',
     away: 'Öffne eine Kursseite in Blackboard',
     pageButton: 'Kursdateien herunterladen',
@@ -427,7 +427,7 @@ const WORDS = {
     recordingHint: 'Bei Collaborate-Aufzeichnungen, um sie in jedem Player und in jedem Tempo anzusehen',
   },
   it: {
-    title: 'Download dei file del corso',
+    title: 'blackboard-bulk-downloader',
     ready: 'Pagina del corso pronta',
     away: 'Apri la pagina di un corso in Blackboard',
     pageButton: 'Scarica i file del corso',
@@ -474,7 +474,7 @@ const WORDS = {
     recordingHint: 'Sulle registrazioni di Collaborate, per guardarle con qualsiasi lettore e a qualsiasi velocità',
   },
   tr: {
-    title: 'Ders Dosyaları İndirici',
+    title: 'blackboard-bulk-downloader',
     ready: 'Ders sayfası hazır',
     away: 'Blackboard’da bir ders sayfası açın',
     pageButton: 'Ders dosyalarını indir',
@@ -521,7 +521,7 @@ const WORDS = {
     recordingHint: 'Collaborate kayıtlarında; istediğiniz oynatıcıda, istediğiniz hızda izlemek için',
   },
   id: {
-    title: 'Pengunduh File Mata Kuliah',
+    title: 'blackboard-bulk-downloader',
     ready: 'Halaman mata kuliah siap',
     away: 'Buka halaman mata kuliah di Blackboard',
     pageButton: 'Unduh file mata kuliah',
@@ -568,7 +568,7 @@ const WORDS = {
     recordingHint: 'Di rekaman Collaborate, agar bisa ditonton di pemutar apa pun dengan kecepatan apa pun',
   },
   fil: {
-    title: 'Course Files Downloader',
+    title: 'blackboard-bulk-downloader',
     ready: 'Handa na ang course page',
     away: 'Magbukas ng course page sa Blackboard',
     pageButton: 'I-download ang mga file ng course',
@@ -615,7 +615,7 @@ const WORDS = {
     recordingHint: 'Sa mga recording ng Collaborate, para mapanood sa kahit anong player at bilis',
   },
   ru: {
-    title: 'Загрузчик файлов курса',
+    title: 'blackboard-bulk-downloader',
     ready: 'Страница курса готова',
     away: 'Откройте страницу курса в Blackboard',
     pageButton: 'Скачать файлы курса',
@@ -662,7 +662,7 @@ const WORDS = {
     recordingHint: 'На записях Collaborate, чтобы смотреть их в любом плеере и с любой скоростью',
   },
   zh: {
-    title: '课程文件下载器',
+    title: 'blackboard-bulk-downloader',
     ready: '课程页面已就绪',
     away: '请在 Blackboard 中打开课程页面',
     pageButton: '下载课程文件',
@@ -709,7 +709,7 @@ const WORDS = {
     recordingHint: '用于 Collaborate 录像，可在任意播放器中以任意速度观看',
   },
   ja: {
-    title: 'コースファイル ダウンローダー',
+    title: 'blackboard-bulk-downloader',
     ready: 'コースページの準備ができました',
     away: 'Blackboard でコースページを開いてください',
     pageButton: 'コースのファイルをダウンロード',
@@ -756,7 +756,7 @@ const WORDS = {
     recordingHint: 'Collaborate の録画で使えます。好きなプレーヤー、好きな速度で見られます',
   },
   ko: {
-    title: '강의 파일 다운로더',
+    title: 'blackboard-bulk-downloader',
     ready: '강의 페이지 준비됨',
     away: 'Blackboard에서 강의 페이지를 여세요',
     pageButton: '강의 파일 다운로드',
@@ -803,7 +803,7 @@ const WORDS = {
     recordingHint: 'Collaborate 녹화에서 사용하며, 원하는 플레이어와 속도로 볼 수 있습니다',
   },
   fa: {
-    title: 'دانلودکننده فایل‌های درس',
+    title: 'blackboard-bulk-downloader',
     ready: 'صفحه درس آماده است',
     away: 'یک صفحه درس را در بلک‌برد باز کنید',
     pageButton: 'دانلود فایل‌های درس',

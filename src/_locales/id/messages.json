@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Pengunduh File Mata Kuliah untuk Blackboard"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "Unduh semua file kursus dalam satu klik, sebagai zip atau satu per satu, dengan konversi PDF, plus rekaman kuliah MP4."

@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Course Files Downloader para sa Blackboard"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "I-download ang lahat ng file ng kurso sa isang click, zip o isa-isa, may conversion sa PDF, at mga recording ng lecture sa MP4."

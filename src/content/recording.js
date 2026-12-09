@@ -1,5 +1,5 @@
 /**
- * Course Files Downloader: a download button on Blackboard Collaborate lecture recordings.
+ * blackboard-bulk-downloader: a download button on Blackboard Collaborate lecture recordings.
  *
  * Collaborate plays a recording from a plain MP4 file with a signed, short-lived address. The button saves
  * that same file, so the lecture can be watched in any player, at any speed, offline. It is on by default

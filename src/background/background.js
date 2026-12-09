@@ -1,5 +1,5 @@
 /**
- * Course Files Downloader: background service worker.
+ * blackboard-bulk-downloader: background service worker.
  */
 
 importScripts('../shared/words.js');

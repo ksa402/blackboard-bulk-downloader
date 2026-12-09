@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Blackboard কোর্স ফাইল ডাউনলোডার"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "এক ক্লিকে কোর্সের সব ফাইল, zip বা একে একে, PDF রূপান্তরসহ, আর লেকচার রেকর্ডিং MP4 হিসেবে। বিনামূল্যে।"

@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Baixador de arquivos do curso para Blackboard"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "Baixe todos os arquivos do curso em um clique, em zip ou um a um, com conversão para PDF, e as aulas gravadas em MP4."

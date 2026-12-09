@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Blackboard için Ders Dosyaları İndirici"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "Dersin tüm dosyalarını tek tıkla indirin: zip ya da tek tek, PDF'e dönüştürme ile; ders kayıtları da MP4 olarak. Ücretsiz."

@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Course Files Downloader for Blackboard"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "Download every course file in one click, as a zip or one by one, with PDF conversion, and lecture recordings as MP4. Free."

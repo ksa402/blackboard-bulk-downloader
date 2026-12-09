@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Kursdateien-Downloader für Blackboard"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "Alle Kursdateien mit einem Klick laden, als ZIP oder einzeln, mit PDF-Umwandlung, dazu Vorlesungsaufzeichnungen als MP4."

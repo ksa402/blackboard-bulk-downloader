@@ -1,5 +1,5 @@
 /**
- * Course Files Downloader: the page that lists a course's files and downloads them.
+ * blackboard-bulk-downloader: the page that lists a course's files and downloads them.
  */
 
 (async function () {

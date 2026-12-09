@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Загрузчик файлов курса для Blackboard"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "Скачайте все файлы курса в один клик, архивом или по одному, с конвертацией в PDF, а записи лекций — в MP4. Бесплатно."

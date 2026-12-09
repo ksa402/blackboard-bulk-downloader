@@ -2,7 +2,7 @@
 
 <img src="src/icons/icon128.png" width="96" alt="">
 
-# Course Files Downloader for Blackboard
+# blackboard-bulk-downloader
 
 Download every file of a Blackboard course in one click, any single file in one press, and lecture recordings as video.
 

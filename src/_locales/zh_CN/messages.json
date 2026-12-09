@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Blackboard 课程文件下载器"
+    "message": "blackboard-bulk-downloader"
   },
   "appDesc": {
     "message": "一键下载课程全部文件，打包为 zip 或逐个下载，可转为 PDF，还能把讲座录像保存为 MP4。免费开源。"

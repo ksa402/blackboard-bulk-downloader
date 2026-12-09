@@ -1,5 +1,5 @@
 /**
- * Course Files Downloader: the button on a course page.
+ * blackboard-bulk-downloader: the button on a course page.
  */
 
 (function () {

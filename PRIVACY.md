@@ -1,6 +1,6 @@
 # Privacy Policy | سياسة الخصوصية
 
-**Course Files Downloader for Blackboard**
+**blackboard-bulk-downloader**
 
 ## English
 

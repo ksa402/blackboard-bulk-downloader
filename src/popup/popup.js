@@ -1,5 +1,5 @@
 /**
- * Course Files Downloader: toolbar popup.
+ * blackboard-bulk-downloader: toolbar popup.
  */
 
 (async function () {
