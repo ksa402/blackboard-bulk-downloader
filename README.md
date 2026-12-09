@@ -6,6 +6,13 @@
 
 Download every file of a Blackboard course in one click, any single file in one press, and lecture recordings as video.
 
+<a href="https://chromewebstore.google.com/detail/dnmgcipdldgmonmolnbkepmbbimjhckh">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="store/chrome-web-store-dark.png">
+    <img src="store/chrome-web-store-light.png" width="280" alt="Available in the Chrome Web Store">
+  </picture>
+</a>
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
 
 </div>
@@ -57,7 +64,9 @@ Nothing to install. Word and PowerPoint files are converted by **Blackboard Ally
 
 ## Install
 
-Download the zip from the [latest release](https://github.com/ksa402/blackboard-bulk-downloader/releases/latest), extract it, and add the folder with **Load unpacked** in `chrome://extensions` (Developer mode).
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/dnmgcipdldgmonmolnbkepmbbimjhckh).
+
+Or download the zip from the [latest release](https://github.com/ksa402/blackboard-bulk-downloader/releases/latest), extract it, and add the folder with **Load unpacked** in `chrome://extensions` (Developer mode).
 
 ## Privacy
 
