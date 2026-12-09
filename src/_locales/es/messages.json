@@ -3,6 +3,6 @@
     "message": "Descargador de archivos del curso para Blackboard"
   },
   "appDesc": {
-    "message": "Descarga todos los archivos de un curso con un clic, en un zip o uno a uno, y opcionalmente en PDF. Gratis y de código abierto."
+    "message": "Descarga todos los archivos del curso en un clic, en zip o uno a uno, con conversión a PDF, y las clases grabadas en MP4."
   }
 }

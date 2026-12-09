@@ -3,6 +3,6 @@
     "message": "Kursdateien-Downloader für Blackboard"
   },
   "appDesc": {
-    "message": "Alle Dateien eines Kurses mit einem Klick laden, als Zip oder einzeln, optional als PDF. Kostenlos und Open Source."
+    "message": "Alle Kursdateien mit einem Klick laden, als ZIP oder einzeln, mit PDF-Umwandlung, dazu Vorlesungsaufzeichnungen als MP4."
   }
 }

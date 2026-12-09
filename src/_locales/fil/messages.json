@@ -3,6 +3,6 @@
     "message": "Course Files Downloader para sa Blackboard"
   },
   "appDesc": {
-    "message": "I-download ang lahat ng file ng isang course sa isang click, bilang zip o isa-isa, at puwedeng gawing PDF. Libre at open source."
+    "message": "I-download ang lahat ng file ng kurso sa isang click, zip o isa-isa, may conversion sa PDF, at mga recording ng lecture sa MP4."
   }
 }
