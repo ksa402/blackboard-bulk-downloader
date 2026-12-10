@@ -2,7 +2,7 @@
  * The download choices, shown both in the popup and on the file list, kept in step.
  */
 
-const BCD = { options: { mode: 'zip', pdf: false, keepPictures: false, pageButton: true, quickDownload: true, recordingButton: true } };
+const BCD = { options: { mode: 'zip', pdf: false, keepPictures: true, pageButton: true, quickDownload: true, recordingButton: true } };
 
 /** Connects #mode radios, the #pdf switch and (in the popup) the #page-button switch to storage. */
 BCD.bindOptions = async function (onChange) {
