@@ -13,3 +13,8 @@ with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
         if file.is_file():
             archive.write(file, file.relative_to(SOURCE).as_posix())
 print(f'Created {target.relative_to(ROOT)}')
+
+# Firefox gets its own zip, built from the same sources
+from firefox import build as build_firefox  # noqa: E402
+
+build_firefox(ROOT, ROOT.name.lower())

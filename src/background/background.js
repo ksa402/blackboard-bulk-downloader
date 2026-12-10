@@ -2,7 +2,8 @@
  * blackboard-bulk-downloader: background service worker.
  */
 
-importScripts('../shared/words.js');
+// Firefox loads words.js itself, listed before this file (see tools/package.py)
+if (typeof importScripts === 'function') importScripts('../shared/words.js');
 
 // the button on the course page asks for the file list
 chrome.runtime.onMessage.addListener((message, sender) => {
@@ -58,7 +59,8 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 
 // Download managers and other extensions can rename a download; a file of the extension's own (a blob)
 // would then get a random name such as "a589ca13-....zip". The name the extension chose is insisted on.
-chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+// Firefox has no such event, and keeps the name the extension gives anyway
+chrome.downloads.onDeterminingFilename?.addListener((item, suggest) => {
   const ours = item.url.startsWith('blob:') || /^https:\/\/[\w.-]*bbcollab\.com\//.test(item.url);
   if (item.byExtensionId !== chrome.runtime.id || !ours) return false;
   const key = `name:${item.url}`;
