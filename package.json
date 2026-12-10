@@ -1,6 +1,6 @@
 {
   "name": "blackboard-bulk-downloader",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "private": true,
   "scripts": {
     "format": "prettier --write \"src/{app,background,content,popup,shared}/**\"",
