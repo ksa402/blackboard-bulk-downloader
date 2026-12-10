@@ -186,7 +186,7 @@
 
   async function download() {
     const files = selected();
-    const { mode, pdf } = BCD.options;
+    const { mode, pdf, keepPictures } = BCD.options;
     const zip = mode === 'zip' ? new JSZip() : null;
     const taken = new Set();
     const courseFolder = BCD.clean(data.name) || 'course';
@@ -214,7 +214,8 @@
           /^application\/(x-)?pdf/i.test(blob.type) ||
           (await blob.slice(0, 1024).text()).includes('%PDF-');
         if (isPdf && !/\.pdf$/i.test(name)) name += '.pdf';
-        if (pdf && !isPdf) {
+        const picture = /\.(jpe?g|png|gif|webp|bmp)$/i.test(name);
+        if (pdf && !isPdf && !(keepPictures && picture)) {
           progress.step = /\.(jpe?g|png|gif|webp|bmp|txt|csv)$/i.test(name) ? 'convertingHere' : 'converting';
           render();
           const converted = await BCD.pdf.convert(blob, name, { origin, course, file, allyId, signal: abort.signal });
