@@ -18,3 +18,9 @@ print(f'Created {target.relative_to(ROOT)}')
 from firefox import build as build_firefox  # noqa: E402
 
 build_firefox(ROOT, ROOT.name.lower())
+
+# a signed .crx for Chrome, Edge and Brave, when the signing key is at hand
+import crx  # noqa: E402
+
+if key := crx.find_key(ROOT):
+    crx.build(ROOT, target, key)

@@ -51,7 +51,7 @@ def manifest_for_firefox(source, addon_id):
 
 
 def build(root, name):
-    """Writes dist/<name>-<version>-firefox.zip and returns its path."""
+    """Writes dist/<name>-<version>-firefox.zip and the same as .xpi; returns the zip."""
     source = root / 'src'
     manifest = manifest_for_firefox(source, f'{root.name.lower()}@ksa402')
     target = root / 'dist' / f'{name}-{manifest["version"]}-firefox.zip'
@@ -62,4 +62,8 @@ def build(root, name):
                 archive.write(file, file.relative_to(source).as_posix())
         archive.writestr('manifest.json', json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     print(f'Created {target.relative_to(root)}')
+    # the same file as .xpi, the ending Firefox opens as an add-on
+    xpi = target.with_suffix('.xpi')
+    xpi.write_bytes(target.read_bytes())
+    print(f'Created {xpi.relative_to(root)}')
     return target

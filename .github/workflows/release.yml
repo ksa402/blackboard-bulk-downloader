@@ -26,5 +26,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
-          gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.xpi --verify-tag
           --title "blackboard-bulk-downloader $GITHUB_REF_NAME" --notes-file .github/release-notes.md
