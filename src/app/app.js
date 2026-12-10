@@ -207,7 +207,14 @@
       try {
         let { blob, name, allyId } = await BCD.fetchFile(file, abort.signal);
         let kept = false;
-        if (pdf && !/\.pdf$/i.test(name)) {
+        // a file that is already a PDF is saved as it is, as if the PDF option were off,
+        // even when its name does not say so ("Lecture 1.2"): known by its type or its first bytes
+        const isPdf =
+          /\.pdf$/i.test(name) ||
+          /^application\/(x-)?pdf/i.test(blob.type) ||
+          (await blob.slice(0, 1024).text()).includes('%PDF-');
+        if (isPdf && !/\.pdf$/i.test(name)) name += '.pdf';
+        if (pdf && !isPdf) {
           progress.step = /\.(jpe?g|png|gif|webp|bmp|txt|csv)$/i.test(name) ? 'convertingHere' : 'converting';
           render();
           const converted = await BCD.pdf.convert(blob, name, { origin, course, file, allyId, signal: abort.signal });
