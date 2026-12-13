@@ -128,6 +128,7 @@
             {
               url: `${origin}${base}/contents/${item.id}/attachments/${one.id}/download`,
               name: clean(one.fileName),
+              attachmentId: one.id,
             },
             folder,
             item.id,

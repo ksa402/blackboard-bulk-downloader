@@ -218,7 +218,7 @@
         if (pdf && !isPdf && !(keepPictures && picture)) {
           const kind = BCD.pdf.kind(name);
           if (kind) {
-            progress.step = kind === 'local' ? 'convertingHere' : 'converting';
+            progress.step = 'convertingHere';
             render();
             const converted = await BCD.pdf.convert(blob, name, { origin, course, file, allyId, signal: abort.signal });
             if (converted) [blob, name] = [converted, name.replace(/\.\w{1,8}$/, '') + '.pdf'];

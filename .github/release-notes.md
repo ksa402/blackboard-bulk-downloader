@@ -1,11 +1,12 @@
 ## الجديد
 
+- **تحويل PDF أسرع بكثير بدون تعليق:** استخدام عارض مستندات بلاك بورد المدمج (`basic-doc-viewer`) لتحويل ملفات Word وPowerPoint وExcel إلى PDF خلال ثوانٍ، مع إبقاء Ally كاحتياط تلقائي وإصلاح تعليق الانتظار في التبويب الخلفي.
 - نسخة **Firefox**: ملف `.xpi` تحت (و`-firefox.zip` نفسه لرفعه على متجر موزيلا). ولكروم وإيدج وبريف: ملف `.crx` موقّع.
-- أول إصدار: تنزيل كل ملفات المقرر من بلاك بورد بضغطة زر، ملفاً مضغوطاً أو كل ملف لحاله، مع تحويل اختياري إلى PDF.
 
 ## What's new
 
-- First release: download every file of a Blackboard course in one click, as a zip or one by one, with optional PDF conversion.
+- **Much faster, hang-free PDF conversion:** uses Blackboard's built-in document viewer (`basic-doc-viewer`) to convert Word, PowerPoint, and Excel files to PDF in seconds, keeping Ally as an automatic fallback and fixing stalls from background-tab throttling.
+- **Firefox** build (`.xpi` and `-firefox.zip` for AMO) plus signed `.crx` for Chrome, Edge, and Brave.
 
 ## التثبيت
 

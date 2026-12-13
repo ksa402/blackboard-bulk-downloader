@@ -9,6 +9,7 @@
 
   const PICTURE = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
   const TEXT = ['txt', 'csv', 'md', 'log', 'c', 'cpp', 'h', 'java', 'py', 'js', 'sql', 'json', 'xml'];
+  const VIEWER = ['doc', 'docx', 'ppt', 'pptx', 'pps', 'ppsx', 'pot', 'potx', 'xls', 'xlsx', 'odt', 'odp', 'ods', 'rtf'];
   const ALLY = ['doc', 'docx', 'ppt', 'pptx', 'pps', 'ppsx', 'pot', 'potx', 'odt', 'odp', 'rtf', 'html', 'htm'];
 
   /* ---------- a small PDF made of one JPEG per page ---------- */
@@ -121,9 +122,10 @@
     return writePdf(pages);
   }
 
-  /* ---------- everything else, through Blackboard Ally ---------- */
+  /* ---------- Office files, through Blackboard's inline preview (fast), with Ally fallback ---------- */
 
-  const MAX_CONVERSION_MS = 90_000;
+  const VIEWER_TIMEOUT_MS = 45_000;
+  const MAX_CONVERSION_MS = 45_000;
   const REQUEST_TIMEOUT_MS = 25_000;
   const DOWNLOAD_TIMEOUT_MS = 60_000;
   const POLL_INTERVAL_MS = 1500;
@@ -287,6 +289,125 @@
     throw new Error('timeout');
   }
 
+  function toInlineUrl(rawUrl, origin) {
+    try {
+      const url = new URL(rawUrl, origin);
+      if (url.origin !== origin || !/\/bbcswebdav\//i.test(url.pathname)) return '';
+      url.searchParams.set('locale', 'en_US');
+      url.searchParams.set('isInlineRender', 'true');
+      url.searchParams.set('xythos-download', 'true');
+      url.searchParams.set('render', 'inline');
+      return url.href;
+    } catch {
+      return '';
+    }
+  }
+
+  /** Finds the Blackboard /bbcswebdav/ inline-preview URL for a course file. */
+  async function resolveViewerUrl(origin, course, file, allyId, signal) {
+    const direct = toInlineUrl(file.url, origin);
+    if (direct) return direct;
+
+    if (/^_\d+_\d+$/.test(course) && /^_\d+_\d+$/.test(file.contentId || '')) {
+      try {
+        const res = await fetchWithTimeout(
+          new URL(`/learn/api/v1/courses/${course}/contents/${file.contentId}`, origin),
+          { credentials: 'include', headers: { Accept: 'application/json' } },
+          15_000,
+          signal,
+        );
+        if (res.ok) {
+          const item = await res.json().catch(() => ({}));
+          const detail = item?.contentDetail?.['resource/x-bb-file']?.file;
+          const fromItem = toInlineUrl(detail?.viewerUrl || detail?.permanentUrl || '', origin);
+          if (fromItem) return fromItem;
+        }
+      } catch (error) {
+        if (signal?.aborted) throw error;
+      }
+    }
+
+    const pid = /^_(\d+)_\d+$/.exec(file.contentId || '')?.[1];
+    const rid = /^_(\d+_\d+)$/.exec(allyId || file.attachmentId || '')?.[1];
+    if (pid && rid) return toInlineUrl(`/bbcswebdav/pid-${pid}-dt-content-rid-${rid}/xid-${rid}`, origin);
+    if (rid) return toInlineUrl(`/bbcswebdav/xid-${rid}`, origin);
+    return '';
+  }
+
+  /**
+   * Blackboard's own inline document viewer (basic-doc-viewer): converts Word, PowerPoint, Excel and
+   * OpenOffice files to PDF in ~0.5-3 seconds without waiting for Ally.
+   */
+  async function fromDocViewer(origin, course, file, allyId, signal) {
+    const inlineUrl = await resolveViewerUrl(origin, course, file, allyId, signal);
+    if (!inlineUrl) return null;
+
+    const preview = await fetchWithTimeout(inlineUrl, { credentials: 'include' }, REQUEST_TIMEOUT_MS, signal);
+    if (!preview.ok) return null;
+
+    if (/^application\/(x-)?pdf/i.test(preview.headers.get('content-type') || '')) {
+      const direct = await preview.blob();
+      if ((await direct.slice(0, 1024).text()).includes('%PDF-')) {
+        return new Blob([direct], { type: 'application/pdf' });
+      }
+      return null;
+    }
+
+    let finalUrl;
+    try {
+      finalUrl = new URL(preview.url);
+    } catch {
+      return null;
+    }
+    const params = finalUrl.searchParams;
+    if (params.get('status') === 'failed') return null;
+    const tenantId = params.get('tenantId');
+    const hash = params.get('hash');
+    const rawOriginalUrl = (
+      finalUrl.search
+        .slice(1)
+        .split('&')
+        .find((part) => part.startsWith('originalUrl=')) || ''
+    ).slice('originalUrl='.length);
+    if (!tenantId || !hash || !rawOriginalUrl) return null;
+
+    let pdfUrl = params.get('pdfUrl') || '';
+    if (!pdfUrl) {
+      const deadline = Date.now() + VIEWER_TIMEOUT_MS;
+      let checkUrl = `${finalUrl.origin}/api/v1/tenants/${encodeURIComponent(tenantId)}/documents/${encodeURIComponent(hash)}?url=${rawOriginalUrl}`;
+      for (let attempt = 0; attempt < 30 && Date.now() < deadline; attempt++) {
+        const response = await fetchWithTimeout(
+          checkUrl,
+          { headers: { Accept: 'application/json' } },
+          Math.min(REQUEST_TIMEOUT_MS, Math.max(5000, deadline - Date.now())),
+          signal,
+        );
+        if (response.status !== 200) return null;
+        const info = await response.json().catch(() => ({}));
+        if (info.status === 'done') {
+          pdfUrl = info.urls?.pdf || '';
+          break;
+        }
+        if (info.status === 'failed') return null;
+        if (info.status === 'converting') {
+          if (info.urls?.poll) checkUrl = new URL(info.urls.poll, finalUrl.origin).href;
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) break;
+          await sleep(Math.min(1000, remaining), signal);
+          continue;
+        }
+        return null;
+      }
+    }
+
+    if (!pdfUrl || !/^https:\/\//i.test(pdfUrl)) return null;
+    const pdfResponse = await fetchWithTimeout(pdfUrl, {}, DOWNLOAD_TIMEOUT_MS, signal);
+    if (!pdfResponse.ok) return null;
+    const pdfBlob = await pdfResponse.blob();
+    if (!(await pdfBlob.slice(0, 1024).text()).includes('%PDF-')) return null;
+    return new Blob([pdfBlob], { type: 'application/pdf' });
+  }
+
   /** Ally's Tagged PDF version of one course file, requested directly from the active extension page; or null. */
   async function fromAlly(origin, course, file, allyId, signal) {
     if (!/^_\d+_\d+$/.test(course) || (!file.contentId && !file.parentContentId)) return null;
@@ -348,10 +469,11 @@
   }
 
   BCD.pdf = {
-    /** How this file is converted to PDF: 'local', 'ally', or '' when it stays as it is. */
+    /** How this file is converted to PDF: 'local', 'viewer', 'ally', or '' when it stays as it is. */
     kind(name) {
       const ext = String(name || '').split('.').pop().toLowerCase();
       if (PICTURE.includes(ext) || TEXT.includes(ext)) return 'local';
+      if (VIEWER.includes(ext)) return 'viewer';
       if (ALLY.includes(ext)) return 'ally';
       return '';
     },
@@ -361,6 +483,13 @@
       try {
         if (PICTURE.includes(ext)) return await fromPicture(blob);
         if (TEXT.includes(ext)) return await fromText(blob);
+        if (VIEWER.includes(ext)) {
+          const fast = await fromDocViewer(origin, course, file, allyId, signal).catch((error) => {
+            if (signal?.aborted) throw error;
+            return null;
+          });
+          if (fast) return fast;
+        }
         if (ALLY.includes(ext)) return await fromAlly(origin, course, file, allyId, signal);
       } catch (error) {
         if (signal?.aborted) throw error;
