@@ -216,12 +216,17 @@
         if (isPdf && !/\.pdf$/i.test(name)) name += '.pdf';
         const picture = /\.(jpe?g|png|gif|webp|bmp)$/i.test(name);
         if (pdf && !isPdf && !(keepPictures && picture)) {
-          progress.step = /\.(jpe?g|png|gif|webp|bmp|txt|csv)$/i.test(name) ? 'convertingHere' : 'converting';
-          render();
-          const converted = await BCD.pdf.convert(blob, name, { origin, course, file, allyId, signal: abort.signal });
-          if (converted) [blob, name] = [converted, name.replace(/\.\w{1,8}$/, '') + '.pdf'];
-          else kept = true;
-          progress.step = '';
+          const kind = BCD.pdf.kind(name);
+          if (kind) {
+            progress.step = kind === 'local' ? 'convertingHere' : 'converting';
+            render();
+            const converted = await BCD.pdf.convert(blob, name, { origin, course, file, allyId, signal: abort.signal });
+            if (converted) [blob, name] = [converted, name.replace(/\.\w{1,8}$/, '') + '.pdf'];
+            else kept = true;
+            progress.step = '';
+          } else {
+            kept = true;
+          }
         }
         file.label.textContent = name;
         const path = unique(taken, [...file.folder, name].join('/'));

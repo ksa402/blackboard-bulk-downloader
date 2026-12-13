@@ -8,92 +8,23 @@
   if (window !== window.top || !isBlackboard()) return;
 
   /*
-   * Blackboard Ally, the service behind the "Download alternative formats" button, turns Word and
-   * PowerPoint files into PDF. It is asked from this page, with the student's own Blackboard session,
-   * in the same three steps as that button.
+   * Fallback helper for Ally config/token requests if a Blackboard instance blocks direct extension fetches.
+   * Conversion polling and PDF download happen in the active extension tab (see app/pdf.js) so background
+   * tab throttling never stalls conversions.
    */
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const json = async (url, options) => {
-    const response = await fetch(url, { credentials: 'include', ...options });
-    if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
-    return response.json();
-  };
-  let allyConfig = null;
-
-  async function allyPdf(course, contentId, fileId) {
-    // 1. which Ally server this Blackboard uses
-    allyConfig ??= json(`${location.origin}/learn/api/v1/ally/config`).then((config) => {
-      if (!config.serviceAvailable) throw new Error('no ally');
-      return { base: new URL(config.javascriptUrl).origin, clientId: config.clientId };
-    });
-    const { base, clientId } = await allyConfig;
-    if (!/^https:\/\/[\w-]+\.ally\.ac$/.test(base) || !/^\d+$/.test(clientId)) throw new Error('no ally');
-
-    // 2. a short key that lets this student fetch the files of this one item
-    const { authToken } = await json(
-      `${location.origin}/learn/api/v1/courses/${course}/ally/content/${contentId}/token`,
-      { headers: { Accept: 'application/json' } },
-    );
-    let files = [];
-    try {
-      const part = authToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      files = JSON.parse(atob(part)).fileIds || [];
-    } catch {
-      /* the hint is used instead */
-    }
-    const file = files.includes(fileId) ? fileId : files.length === 1 ? files[0] : fileId;
-    if (!file) throw new Error('no file');
-
-    // 3. the PDF version; Ally makes it the first time anybody asks, which can take a while
-    const url = `${base}/api/v1/${clientId}/formats/${course}/${file}/Pdf?acceptTOU=true&formatParam=&asAttachment=true`;
-    for (let tries = 0; tries < 60; tries++) {
-      const response = await fetch(url, { headers: { Authorization: `Bearer ${authToken}`, Accept: 'application/json' } });
-      if (response.ok) {
-        const answer = await response.json().catch(() => ({}));
-        if (answer.url) return answer.url;
-      } else if (response.status !== 202) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      await wait(3000);
-    }
-    throw new Error('timeout');
-  }
-
-  // A finished PDF is fetched here as well (Ally lets Blackboard's pages read it, so the extension needs no
-  // permission of its own), then handed to the download page in pieces, which is what messages can carry.
-  const PIECE = 8 * 1024 * 1024;
-  const ready = new Map();
-  let count = 0;
-  const toText = (bytes) => {
-    let binary = '';
-    for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
-    return btoa(binary);
-  };
+  const ALLY_PATH = /^\/learn\/api\/v1\/(?:ally\/config|courses\/_\d+_\d+\/ally\/content\/_\d+_\d+\/token)$/;
 
   chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    if (sender.id !== chrome.runtime.id) return false;
-    if (message?.type === 'ALLY_PART') {
-      const bytes = ready.get(message.id);
-      if (!bytes) return reply({ error: 'failed' });
-      const at = Number(message.at) || 0;
-      const last = at + PIECE >= bytes.length;
-      reply({ chunk: toText(bytes.subarray(at, at + PIECE)), last });
-      if (last) ready.delete(message.id);
-      return false;
-    }
-    if (message?.type !== 'ALLY_PDF') return false;
-    const { course, contentId, fileId } = message;
-    if (!/^_\d+_\d+$/.test(course) || !/^_\d+_\d+$/.test(contentId)) return false;
-    allyPdf(course, contentId, /^_\d+_\d+$/.test(fileId) ? fileId : '')
-      .then(async (url) => {
-        const response = await fetch(url);
+    if (sender.id !== chrome.runtime.id || message?.type !== 'ALLY_JSON') return false;
+    const path = String(message.path || '');
+    if (!ALLY_PATH.test(path)) return false;
+    fetch(`${location.origin}${path}`, { credentials: 'include', headers: { Accept: 'application/json' } })
+      .then(async (response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const id = `pdf${++count}`;
-        ready.set(id, new Uint8Array(await response.arrayBuffer()));
-        reply({ id });
+        reply({ data: await response.json() });
       })
-      .catch((error) => reply({ error: /no ally/.test(error.message) ? 'allyMissing' : 'failed' }));
-    return true; // the answer comes later
+      .catch((error) => reply({ error: error.message || 'failed' }));
+    return true;
   });
 
   let language = '';

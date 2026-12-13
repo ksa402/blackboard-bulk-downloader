@@ -9,6 +9,7 @@
 
   const PICTURE = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
   const TEXT = ['txt', 'csv', 'md', 'log', 'c', 'cpp', 'h', 'java', 'py', 'js', 'sql', 'json', 'xml'];
+  const ALLY = ['doc', 'docx', 'ppt', 'pptx', 'pps', 'ppsx', 'pot', 'potx', 'odt', 'odp', 'rtf', 'html', 'htm'];
 
   /* ---------- a small PDF made of one JPEG per page ---------- */
 
@@ -122,47 +123,245 @@
 
   /* ---------- everything else, through Blackboard Ally ---------- */
 
-  let problem = ''; // '' | 'allyMissing'
+  const MAX_CONVERSION_MS = 90_000;
+  const REQUEST_TIMEOUT_MS = 25_000;
+  const DOWNLOAD_TIMEOUT_MS = 60_000;
+  const POLL_INTERVAL_MS = 1500;
 
-  /** A Blackboard tab of this site: Ally is asked from there, as its own button does. */
+  let problem = ''; // '' | 'allyMissing'
+  let allyConfig = null; // { origin, base, clientId } | { origin, missing: true } | null
+
+  function abortError() {
+    return new DOMException('Aborted', 'AbortError');
+  }
+
+  function sleep(ms, signal) {
+    if (signal?.aborted) return Promise.reject(abortError());
+    return new Promise((resolve, reject) => {
+      const onAbort = () => {
+        clearTimeout(timer);
+        reject(abortError());
+      };
+      const timer = setTimeout(() => {
+        signal?.removeEventListener('abort', onAbort);
+        resolve();
+      }, ms);
+      signal?.addEventListener('abort', onAbort, { once: true });
+    });
+  }
+
+  async function fetchWithTimeout(url, options, timeoutMs, signal) {
+    if (signal?.aborted) throw abortError();
+    const controller = new AbortController();
+    const onAbort = () => controller.abort(signal.reason);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const timer = setTimeout(() => controller.abort(new Error('timeout')), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+
+  /** A Blackboard tab of this site, used only as a fallback if direct API calls are blocked. */
   async function courseTab(origin, course) {
     const tabs = await chrome.tabs.query({ url: `${origin}/*` });
     return tabs.find((tab) => tab.url.includes(course)) || tabs[0] || null;
   }
 
-  /** Ally's PDF version of one course file, asked for from the course page; or null. */
-  async function fromAlly(origin, course, file, allyId, signal) {
+  async function tabJson(origin, course, path, signal) {
     const tab = await courseTab(origin, course);
-    if (!tab || !file.contentId) {
-      problem ||= 'allyMissing';
+    if (!tab) throw new Error('no tab');
+    let timer;
+    let onAbort;
+    try {
+      const answer = await Promise.race([
+        chrome.tabs.sendMessage(tab.id, { type: 'ALLY_JSON', path }),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('timeout')), 15_000);
+          if (signal) {
+            onAbort = () => reject(abortError());
+            if (signal.aborted) onAbort();
+            else signal.addEventListener('abort', onAbort, { once: true });
+          }
+        }),
+      ]);
+      if (!answer || answer.error) throw new Error(answer?.error || 'failed');
+      return answer.data;
+    } finally {
+      clearTimeout(timer);
+      if (onAbort) signal?.removeEventListener('abort', onAbort);
+    }
+  }
+
+  /** Reads a Blackboard JSON endpoint directly (avoiding background-tab throttling), with tab fallback. */
+  async function bbJson(origin, course, path, signal) {
+    try {
+      const response = await fetchWithTimeout(
+        new URL(path, origin),
+        { credentials: 'include', headers: { Accept: 'application/json' } },
+        REQUEST_TIMEOUT_MS,
+        signal,
+      );
+      if (response.ok) return await response.json();
+      if (response.status !== 401 && response.status !== 403) {
+        throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+      }
+    } catch (error) {
+      if (signal?.aborted || error.status) throw error;
+    }
+    return tabJson(origin, course, path, signal);
+  }
+
+  async function getAllyConfig(origin, course, signal) {
+    if (allyConfig?.origin === origin) {
+      if (allyConfig.missing) throw new Error('no ally');
+      return allyConfig;
+    }
+    const config = await bbJson(origin, course, '/learn/api/v1/ally/config', signal).catch((error) => {
+      if (signal?.aborted) throw error;
+      if (error.status === 404) return { serviceAvailable: false };
+      throw error;
+    });
+    if (!config?.serviceAvailable || !config.javascriptUrl) {
+      allyConfig = { origin, missing: true };
+      throw new Error('no ally');
+    }
+    const base = new URL(config.javascriptUrl).origin;
+    const clientId = String(config.clientId || '');
+    if (!/^https:\/\/[\w-]+\.ally\.ac$/.test(base) || !/^\d+$/.test(clientId)) {
+      allyConfig = { origin, missing: true };
+      throw new Error('no ally');
+    }
+    allyConfig = { origin, base, clientId };
+    return allyConfig;
+  }
+
+  async function getAllyToken(origin, course, file, signal) {
+    const ids = [file.contentId, file.parentContentId].filter(
+      (id, i, list) => id && /^_\d+_\d+$/.test(id) && list.indexOf(id) === i,
+    );
+    let lastError = new Error('no contentId');
+    for (const id of ids) {
+      try {
+        const data = await bbJson(origin, course, `/learn/api/v1/courses/${course}/ally/content/${id}/token`, signal);
+        if (data?.authToken) return data.authToken;
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        lastError = error;
+      }
+    }
+    throw lastError;
+  }
+
+  function decodeJwtFileIds(token) {
+    try {
+      const raw = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = raw.padEnd(raw.length + ((4 - (raw.length % 4)) % 4), '=');
+      const payload = JSON.parse(atob(padded));
+      return Array.isArray(payload.fileIds) ? payload.fileIds : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Polls Ally's process status endpoint (as Ally's own UI does) until Succeeded, Failed, or deadline. */
+  async function waitForProcess(base, processId, deadline, signal) {
+    const statusUrl = `${base}/api/v1/processes/${encodeURIComponent(processId)}`;
+    while (Date.now() < deadline) {
+      const remaining = deadline - Date.now();
+      await sleep(Math.min(POLL_INTERVAL_MS, remaining), signal);
+      if (Date.now() >= deadline) throw new Error('timeout');
+      const response = await fetchWithTimeout(
+        statusUrl,
+        { headers: { Accept: 'application/json' } },
+        Math.min(REQUEST_TIMEOUT_MS, Math.max(5000, deadline - Date.now())),
+        signal,
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const state = await response.json().catch(() => ({}));
+      if (state.status === 'Succeeded') return;
+      if (/fail|error/i.test(String(state.status || ''))) throw new Error('ally process failed');
+    }
+    throw new Error('timeout');
+  }
+
+  /** Ally's Tagged PDF version of one course file, requested directly from the active extension page; or null. */
+  async function fromAlly(origin, course, file, allyId, signal) {
+    if (!/^_\d+_\d+$/.test(course) || (!file.contentId && !file.parentContentId)) return null;
+    let base;
+    let clientId;
+    try {
+      ({ base, clientId } = await getAllyConfig(origin, course, signal));
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (/no ally/.test(error.message)) problem ||= 'allyMissing';
       return null;
     }
-    const answer = await chrome.tabs
-      .sendMessage(tab.id, { type: 'ALLY_PDF', course, contentId: file.contentId, fileId: allyId })
-      .catch(() => ({ error: 'allyMissing' }));
-    if (answer?.error === 'allyMissing') problem = 'allyMissing';
-    if (!answer?.id) return null;
-    const parts = [];
-    for (let at = 0; ; ) {
-      if (signal?.aborted) return null;
-      const piece = await chrome.tabs.sendMessage(tab.id, { type: 'ALLY_PART', id: answer.id, at });
-      if (!piece?.chunk && !piece?.last) return null;
-      const bytes = Uint8Array.from(atob(piece.chunk), (c) => c.charCodeAt(0));
-      parts.push(bytes);
-      at += bytes.length;
-      if (piece.last) break;
+
+    const authToken = await getAllyToken(origin, course, file, signal);
+    const files = decodeJwtFileIds(authToken);
+    const hint = /^_\d+_\d+$/.test(allyId) ? allyId : '';
+    const fileId = files.includes(hint) ? hint : files.length === 1 ? files[0] : hint;
+    if (!fileId) return null;
+
+    const formatUrl = `${base}/api/v1/${clientId}/formats/${encodeURIComponent(course)}/${encodeURIComponent(fileId)}/Pdf?acceptTOU=true&formatParam=&asAttachment=true`;
+    const deadline = Date.now() + MAX_CONVERSION_MS;
+    let deferrals = 0;
+    let pdfUrl = '';
+
+    for (let attempt = 0; attempt < 20 && Date.now() < deadline; attempt++) {
+      const response = await fetchWithTimeout(
+        formatUrl,
+        { headers: { Authorization: `Bearer ${authToken}`, Accept: 'application/json' } },
+        Math.min(REQUEST_TIMEOUT_MS, Math.max(5000, deadline - Date.now())),
+        signal,
+      );
+      if (!response.ok && response.status !== 202) throw new Error(`HTTP ${response.status}`);
+      const answer = await response.json().catch(() => ({}));
+      if (answer.url) {
+        pdfUrl = answer.url;
+        break;
+      }
+      if (/fail|error/i.test(String(answer.status || ''))) throw new Error('ally failed');
+      if (answer.processId) {
+        if (++deferrals > 3) throw new Error('too many deferrals');
+        await waitForProcess(base, answer.processId, deadline, signal);
+        continue;
+      }
+      if (response.status === 202 || answer.status) {
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) break;
+        await sleep(Math.min(3000, remaining), signal);
+        continue;
+      }
+      throw new Error('unexpected ally response');
     }
-    return new Blob(parts, { type: 'application/pdf' });
+    if (!pdfUrl || !/^https:\/\//i.test(pdfUrl)) return null;
+
+    const pdfResponse = await fetchWithTimeout(pdfUrl, {}, DOWNLOAD_TIMEOUT_MS, signal);
+    if (!pdfResponse.ok) throw new Error(`HTTP ${pdfResponse.status}`);
+    const pdfBlob = await pdfResponse.blob();
+    if (!(await pdfBlob.slice(0, 1024).text()).includes('%PDF-')) return null;
+    return new Blob([pdfBlob], { type: 'application/pdf' });
   }
 
   BCD.pdf = {
+    /** How this file is converted to PDF: 'local', 'ally', or '' when it stays as it is. */
+    kind(name) {
+      const ext = String(name || '').split('.').pop().toLowerCase();
+      if (PICTURE.includes(ext) || TEXT.includes(ext)) return 'local';
+      if (ALLY.includes(ext)) return 'ally';
+      return '';
+    },
     /** The PDF, or null when this file has to stay as it is. */
     async convert(blob, name, { origin, course, file, allyId, signal }) {
       const ext = name.split('.').pop().toLowerCase();
       try {
         if (PICTURE.includes(ext)) return await fromPicture(blob);
         if (TEXT.includes(ext)) return await fromText(blob);
-        return await fromAlly(origin, course, file, allyId, signal);
+        if (ALLY.includes(ext)) return await fromAlly(origin, course, file, allyId, signal);
       } catch (error) {
         if (signal?.aborted) throw error;
       }
@@ -172,6 +371,7 @@
     takeProblem() {
       const found = problem;
       problem = '';
+      allyConfig = null;
       return found;
     },
   };

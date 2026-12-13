@@ -88,13 +88,15 @@
     const links = new Map();
     const visited = new Set();
 
-    const add = (file, folder, contentId) => {
+    const add = (file, folder, contentId, parentContentId) => {
       const key = new URL(file.url).pathname;
-      if (!files.has(key)) files.set(key, { contentId, ...file, folder });
+      if (!files.has(key)) files.set(key, { contentId, parentContentId, ...file, folder });
       onProgress(files.size);
     };
 
-    async function visit(item, folder) {
+    const NO_ATTACHMENTS = /^resource\/x-bb-(externallink|courselink|toollink|blti-link|forumlink|asmt-test-link)$/i;
+
+    async function visit(item, folder, parentContentId = '') {
       if (!item?.id || visited.has(item.id)) return;
       visited.add(item.id);
       const handler = item.contentHandler?.id || '';
@@ -104,21 +106,21 @@
 
       for (const html of richText(item)) {
         const inside = readText(html, origin);
-        inside.files.forEach((file) => add(file, folder, item.id));
+        inside.files.forEach((file) => add(file, folder, item.id, parentContentId));
         inside.links.forEach((link) => links.set(link.url, { ...link, folder }));
       }
 
       if (handler === 'resource/x-bb-externallink' && item.contentHandler.url) {
         const url = new URL(item.contentHandler.url, origin);
         if (url.origin === origin && FILE_LINK.test(url.pathname)) {
-          add({ url: url.href, name: title }, folder, item.id);
+          add({ url: url.href, name: title }, folder, item.id, parentContentId);
         } else {
           links.set(url.href, { url: url.href, title: item.title, folder });
         }
       }
 
       const container = item.hasChildren || /x-bb-(folder|lesson|module)/.test(handler);
-      if (!container || handler === 'resource/x-bb-file') {
+      if ((!container || handler === 'resource/x-bb-file') && !NO_ATTACHMENTS.test(handler)) {
         // plain items have no attachments and answer with an error, which is fine
         const attached = await list(origin, `${base}/contents/${item.id}/attachments`).catch(() => []);
         for (const one of attached) {
@@ -129,6 +131,7 @@
             },
             folder,
             item.id,
+            parentContentId,
           );
         }
       }
@@ -138,7 +141,7 @@
         // an Ultra document is a folder underneath, but the person sees one page
         const page = item.contentHandler?.isBbPage || hidden;
         const inside = page || !title ? folder : [...folder, title];
-        for (const child of children) await visit(child, inside);
+        for (const child of children) await visit(child, inside, page ? item.id : '');
       }
     }
 
